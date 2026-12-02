@@ -1,0 +1,358 @@
+<view class="page">
+  <!-- 步骤指示 -->
+  <view class="steps">
+    <view
+      class="steps__item {{index === step ? 'steps__item--on' : ''}} {{index < step ? 'steps__item--done' : ''}}"
+      wx:for="{{steps}}"
+      wx:key="*this"
+    >
+      <view class="steps__dot">{{index + 1}}</view>
+      <view class="steps__label">{{item}}</view>
+    </view>
+  </view>
+
+  <!-- ============ 第 1 屏：基础信息 ============ -->
+  <block wx:if="{{step === 0}}">
+    <view class="card">
+      <view class="card__title">家人基本信息</view>
+
+      <view class="form-row">
+        <view class="form-row__label">您与老人的关系<text class="required">必填</text></view>
+        <input class="form-input" value="{{form.relation}}" data-field="relation" bindinput="onFormInput" placeholder="如：儿子 / 女儿 / 儿媳 / 孙女" placeholder-class="input-placeholder" />
+        <view class="form-hint">直接写就行，比如女儿、儿媳、孙女；关系只用来确定谁能改这份档案。</view>
+      </view>
+
+      <view class="form-row">
+        <view class="form-row__label">对老人的称呼<text class="required">必填</text></view>
+        <input class="form-input" value="{{form.name}}" data-field="name" bindinput="onFormInput" placeholder="平时怎么叫，如：爸爸 / 张建国" placeholder-class="input-placeholder" />
+      </view>
+
+      <view class="form-row">
+        <view class="form-row__label">出生年份<text class="required">必填</text></view>
+        <picker mode="date" fields="year" value="{{form.birthYear ? form.birthYear + '-01-01' : '1950-01-01'}}" start="1925-01-01" end="{{thisYear}}-12-31" bindchange="onBirthYearChange">
+          <view class="picker {{form.birthYear ? '' : 'picker--placeholder'}}">
+            <text>{{form.birthYear || '请选择'}}</text>
+            <text class="picker__arrow">›</text>
+          </view>
+        </picker>
+      </view>
+
+      <view class="form-row">
+        <view class="form-row__label">性别</view>
+        <picker mode="selector" range="{{genders}}" range-key="label" value="{{form.genderIndex}}" bindchange="onGenderChange">
+          <view class="picker">
+            <text>{{genders[form.genderIndex].label}}</text>
+            <text class="picker__arrow">›</text>
+          </view>
+        </picker>
+      </view>
+
+      <view class="form-row">
+        <view class="form-row__label">所在地区<text class="required">必填</text></view>
+        <view class="form-hint">省 / 市 / 区县 / 镇 四级选择；列表里没有的地方，选「其他（手动填写）」自己打。</view>
+        <picker mode="multiSelector" range="{{regionRange}}" value="{{regionIndex}}" bindcolumnchange="onRegionColumn" bindchange="onRegionChange">
+          <view class="picker {{form.city ? '' : 'picker--placeholder'}}">
+            <text>{{form.city || '请选择省 / 市 / 区县 / 镇'}}</text>
+            <text class="picker__arrow">›</text>
+          </view>
+        </picker>
+        <block wx:if="{{manualRegion}}">
+          <view class="form-hint">下面按四级分别补全（留空则跳过该级）</view>
+          <input class="form-input form-input--mt" value="{{regionManual[0]}}" data-index="0" bindinput="onRegionManualInput" placeholder="省 / 直辖市，如 四川省" placeholder-class="input-placeholder" />
+          <input class="form-input form-input--mt" value="{{regionManual[1]}}" data-index="1" bindinput="onRegionManualInput" placeholder="市，如 达州市" placeholder-class="input-placeholder" />
+          <input class="form-input form-input--mt" value="{{regionManual[2]}}" data-index="2" bindinput="onRegionManualInput" placeholder="区 / 县 / 县级市，如 万源市" placeholder-class="input-placeholder" />
+          <input class="form-input form-input--mt" value="{{regionManual[3]}}" data-index="3" bindinput="onRegionManualInput" placeholder="镇 / 街道，如 太平镇" placeholder-class="input-placeholder" />
+        </block>
+      </view>
+
+      <view class="form-row">
+        <view class="form-row__label">手机号（选填）</view>
+        <input class="form-input" type="number" maxlength="11" value="{{form.mobile}}" data-field="mobile" bindinput="onFormInput" placeholder="11 位手机号" placeholder-class="input-placeholder" />
+      </view>
+    </view>
+      <!-- 建档时不强制填联系人，但要说清去哪补（2026-10-29） -->
+      <view class="field-usage">建档完成后，可以在「档案」页添加紧急联系人，老人端就能一键打给家人。</view>
+  </block>
+
+  <!-- ============ 第 2 屏：慢病与过敏史 ============ -->
+  <block wx:elif="{{step === 1}}">
+    <notice-banner wx:if="{{!healthGranted}}" content="{{skipTip}}" level="warn" />
+
+    <view class="step-tip">下面 ①~④ 都是选填：现在不确定可以整块跳过，不影响建档与提醒；以后随时在「档案 → 编辑」里补。</view>
+
+    <view class="card">
+      <view class="card__title">① 长期在治的病<text class="card__hint-inline">可多选，也可一个都不选</text></view>
+      <view class="card__hint">像高血压、糖尿病、冠心病这类长期要吃药、要复查的病。不确定就留空，之后在「档案 → 编辑」里补。</view>
+      <view class="chip-group">
+        <view
+          class="chip {{item.checked ? 'chip--on' : ''}}"
+          wx:for="{{diseases}}"
+          wx:key="label"
+          data-index="{{index}}"
+          bindtap="onToggleDisease"
+        >{{item.label}}</view>
+      </view>
+      <!-- 选了「其他慢性病」才展开：填具体病名，库里存具体内容而不是"其他"两个字 -->
+      <view class="other-box" wx:if="{{diseaseOtherOpen}}">
+        <input class="other-box__input" value="{{diseaseOther}}" bindinput="onDiseaseOtherInput"
+               placeholder="具体是什么病？如：慢性肾炎" placeholder-class="ph" maxlength="30" />
+      </view>
+      <!-- 病史凭证图：拍病历/诊断证明 -->
+      <view class="photo-row">
+        <view class="photo-row__label">病史凭证<text class="hint">病历 / 诊断证明</text></view>
+        <view class="photo-row__body">
+          <image wx:if="{{evDisease}}" class="photo-row__img" src="data:image/jpeg;base64,{{evDisease}}" mode="aspectFill" />
+          <view class="photo-row__actions">
+            <view class="photo-row__btn {{profRecognizing ? 'photo-row__btn--busy' : ''}}" data-kind="disease" bindtap="onPickEvidence">{{profRecognizing ? '识别中…' : (evDisease ? '换一张' : '拍一张')}}</view>
+            <view wx:if="{{evDisease}}" class="photo-row__btn photo-row__btn--ghost" data-kind="disease" bindtap="onRemoveEvidence">去掉</view>
+          </view>
+        </view>
+        <view class="tip-line" wx:if="{{profRecognizing}}">正在识别照片里的疾病、医嘱和过敏信息，填好后请核对…</view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="card__title">② 吃了会不舒服的东西<text class="card__hint-inline">药物或食物过敏</text></view>
+      <view class="card__hint">比如对青霉素、磺胺过敏，或吃海鲜起疹子。没有就选「无过敏史」。</view>
+      <view class="chip-group">
+        <view
+          class="chip {{item.checked ? 'chip--on' : ''}}"
+          wx:for="{{allergies}}"
+          wx:key="label"
+          data-index="{{index}}"
+          bindtap="onToggleAllergy"
+        >{{item.label}}</view>
+      </view>
+      <view class="other-box" wx:if="{{allergyOtherOpen}}">
+        <input class="other-box__input" value="{{allergyOther}}" bindinput="onAllergyOtherInput"
+               placeholder="具体对什么过敏？如：芒果、螃蟹" placeholder-class="ph" maxlength="30" />
+      </view>
+      <view class="photo-row">
+        <view class="photo-row__label">过敏凭证<text class="hint">过敏原报告</text></view>
+        <view class="photo-row__body">
+          <image wx:if="{{evAllergy}}" class="photo-row__img" src="data:image/jpeg;base64,{{evAllergy}}" mode="aspectFill" />
+          <view class="photo-row__actions">
+            <view class="photo-row__btn {{profRecognizing ? 'photo-row__btn--busy' : ''}}" data-kind="allergy" bindtap="onPickEvidence">{{profRecognizing ? '识别中…' : (evAllergy ? '换一张' : '拍一张')}}</view>
+            <view wx:if="{{evAllergy}}" class="photo-row__btn photo-row__btn--ghost" data-kind="allergy" bindtap="onRemoveEvidence">去掉</view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="card card--accent">
+      <view class="card__title">③ 医生说过的话<text class="card__hint-inline">AI 只能照着这里回答</text></view>
+      <view class="card__hint">勾选要点或写下医生原话，老人问 AI「医生怎么说的」才能答得出来</view>
+      <view class="chip-group">
+        <view
+          class="chip {{item.checked ? 'chip--on' : ''}}"
+          wx:for="{{adviceTags}}"
+          wx:key="label"
+          data-index="{{index}}"
+          bindtap="onToggleAdvice"
+        >{{item.label}}</view>
+      </view>
+      <textarea
+        class="form-textarea form-textarea--mt"
+        value="{{doctorAdvice}}"
+        bindinput="onDoctorAdviceInput"
+        placeholder="也可以把医生的原话写在这里（选填）"
+        placeholder-class="input-placeholder"
+        maxlength="500"
+      ></textarea>
+      <!-- 医嘱凭证图：拍处方单/出院小结 -->
+      <view class="photo-row">
+        <view class="photo-row__label">医嘱凭证<text class="hint">处方单 / 出院小结</text></view>
+        <view class="photo-row__body">
+          <image wx:if="{{evAdvice}}" class="photo-row__img" src="data:image/jpeg;base64,{{evAdvice}}" mode="aspectFill" />
+          <view class="photo-row__actions">
+            <view class="photo-row__btn {{profRecognizing ? 'photo-row__btn--busy' : ''}}" data-kind="advice" bindtap="onPickEvidence">{{profRecognizing ? '识别中…' : (evAdvice ? '换一张' : '拍一张')}}</view>
+            <view wx:if="{{evAdvice}}" class="photo-row__btn photo-row__btn--ghost" data-kind="advice" bindtap="onRemoveEvidence">去掉</view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="card card--accent">
+      <view class="card__title">④ 不能吃 / 要注意的东西<text class="card__hint-inline">忌口</text></view>
+      <view class="card__hint">AI 按保守原则回答：即使查不到依据，也建议先问医生，不会说「可以吃」</view>
+      <view class="chip-group">
+        <view
+          class="chip {{item.checked ? 'chip--on' : ''}}"
+          wx:for="{{dietTaboo}}"
+          wx:key="label"
+          data-index="{{index}}"
+          bindtap="onToggleDiet"
+        >{{item.label}}</view>
+      </view>
+      <input
+        class="form-input form-input--mt"
+        value="{{dietTabooNote}}"
+        bindinput="onDietNoteInput"
+        placeholder="其他忌口，如：腌制品、浓茶（选填）"
+        placeholder-class="input-placeholder"
+      />
+    </view>
+
+    <view class="card">
+      <view class="card__title">其他备注</view>
+      <textarea
+        class="form-textarea"
+        value="{{note}}"
+        bindinput="onNoteInput"
+        placeholder="可填写住院史、生活习惯等（选填）"
+        placeholder-class="input-placeholder"
+        maxlength="500"
+      ></textarea>
+    </view>
+  </block>
+
+  <!-- ============ 第 3 屏：药品录入 + AI 整理 ============ -->
+  <block wx:else>
+    <view class="card">
+      <view class="card__title">用药情况描述</view>
+      <view class="form-hint">可以直接打字，也可以拍药盒、处方单，让AI 认出药名后自动填进下面的框里。</view>
+      <view class="photo-row photo-row--compact">
+        <view class="photo-row__body">
+          <image wx:if="{{evMedicine}}" class="photo-row__img" src="data:image/jpeg;base64,{{evMedicine}}" mode="aspectFill" />
+          <view class="photo-row__actions">
+            <view class="photo-row__btn {{medRecognizing ? 'photo-row__btn--busy' : ''}}" bindtap="onPickMedicinePhoto">{{medRecognizing ? '识别中…' : (evMedicine ? '换一张' : '拍药盒识别')}}</view>
+            <view wx:if="{{evMedicine}}" class="photo-row__btn photo-row__btn--ghost" bindtap="onRemoveMedicinePhoto">去掉</view>
+          </view>
+        </view>
+      </view>
+      <textarea
+        class="form-textarea"
+        value="{{rawText}}"
+        bindinput="onRawInput"
+        placeholder="例如：降压药早晚各吃一片，护心胶囊中午吃两粒，钙片睡前一片"
+        placeholder-class="input-placeholder"
+        maxlength="500"
+      ></textarea>
+      <big-button text="AI 整理预览" type="ghost" loading="{{aiLoading}}" disabled="{{!healthGranted}}" bind:tap="onAiOrganize" />
+      <view class="tip-line" wx:if="{{!healthGranted}}">{{aiOffTip}}</view>
+    </view>
+
+    <block wx:if="{{aiDone}}">
+      <notice-banner wx:if="{{aiMedicines.length}}" content="{{copy.t3}}" level="info" />
+
+      <!-- T12（策划书 11.2 固定字符串，逐字、提示条、不折叠）：越界诉求整条不整理 -->
+      <view class="reject-card" wx:for="{{aiRejected}}" wx:key="text">
+        <view class="reject-card__title">这一条不适合自动整理，请手动填写。</view>
+        <view class="reject-card__body">原因：{{item.reason}}</view>
+      </view>
+
+      <view class="card" wx:if="{{aiMedicines.length}}">
+        <view class="card__title row-between-title">
+          <text>逐条确认</text>
+          <view class="link" bindtap="onToggleAllMed">全选 / 取消</view>
+        </view>
+        <view class="med-item" wx:for="{{aiMedicines}}" wx:key="key">
+          <view class="med-item__head">
+            <view class="med-item__name">{{item.name}}</view>
+            <view class="med-item__badge">{{copy.t1}}</view>
+          </view>
+          <view class="med-item__line">{{item.metaText}}</view>
+          <view class="med-item__line">时间：{{item.timesText || '未设置'}}</view>
+          <view class="med-item__line" wx:if="{{item.isKeyMed}}">关键药（漏服即时通知）</view>
+          <view class="med-item__confirm {{item.confirmed ? 'med-item__confirm--on' : ''}}" data-index="{{index}}" bindtap="onToggleMed">
+            <view class="med-item__checkbox">{{item.confirmed ? '✓' : ''}}</view>
+            <text>{{item.confirmed ? '已确认，将写入计划' : '点击确认写入'}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="card" wx:if="{{!aiMedicines.length}}">
+        <view class="tip-line">{{copy.t10}}</view>
+      </view>
+
+      <view class="card" wx:if="{{aiWarnings.length}}">
+        <view class="card__title">核对提示</view>
+        <view class="tip-line" wx:for="{{aiWarnings}}" wx:key="*this">{{item}}</view>
+      </view>
+
+      <view class="card" wx:if="{{aiSuggestions.length}}">
+        <view class="card__title">建议</view>
+        <view class="tip-line" wx:for="{{aiSuggestions}}" wx:key="*this">{{item}}</view>
+      </view>
+    </block>
+
+    <view class="card">
+      <view class="card__title">手动添加药品</view>
+      <view class="form-row">
+        <view class="form-row__label">药品名称</view>
+        <input class="form-input" value="{{manual.name}}" data-field="name" bindinput="onManualInput" placeholder="如：苯磺酸氨氯地平片" placeholder-class="input-placeholder" />
+      </view>
+      <view class="form-row">
+        <view class="form-row__label">规格</view>
+        <input class="form-input" value="{{manual.spec}}" data-field="spec" bindinput="onManualInput" placeholder="如：5mg×28片" placeholder-class="input-placeholder" />
+      </view>
+      <view class="form-row">
+        <view class="form-row__label">每次用量</view>
+        <input class="form-input" value="{{manual.dose}}" data-field="dose" bindinput="onManualInput" placeholder="如：1片" placeholder-class="input-placeholder" />
+      </view>
+      <view class="form-row">
+        <view class="form-row__label">服用时间</view>
+        <view class="chip-group">
+          <view
+            class="chip {{item.checked ? 'chip--on' : ''}}"
+            wx:for="{{manual.times}}"
+            wx:key="value"
+            data-index="{{index}}"
+            bindtap="onToggleManualTime"
+          >{{item.label}}</view>
+        </view>
+      </view>
+      <view class="form-row">
+        <view class="form-row__label">关键药（漏服立即通知）</view>
+        <view class="switch-row" bindtap="onToggleManualKey">
+          <view class="switch {{manual.isKeyMed ? 'switch--on' : ''}}"><view class="switch__dot"></view></view>
+          <text class="switch-row__text">{{manual.isKeyMed ? '已开启' : '未开启'}}</text>
+        </view>
+      </view>
+      <big-button text="加入清单" type="ghost" bind:tap="onAddManual" />
+    </view>
+  </block>
+
+  <!-- 建档第 2 步的独立同意面板（策划书 11.3 模板；不与用户协议共用勾选框、不默认勾选） -->
+  <view class="mask" wx:if="{{consentPanel}}">
+    <view class="consent-panel">
+      <view class="consent-panel__title">这一步要收集什么</view>
+      <view class="consent-panel__body">您填写的慢病、过敏和用药信息，用来给您家人排吃药提醒、复述您录入的用药安排。</view>
+      <view class="consent-panel__strong">这些信息属于敏感个人信息，我们需要您单独同意。</view>
+      <view class="consent-panel__body">整理与回答时会发送给 AI 模型服务商（深度求索 DeepSeek）；我们不会用它做诊断、不会替您判断能不能一起吃或要不要调整，也不会提供给其他任何第三方。您可以随时在「我的 → 隐私与授权」里撤回或删除。</view>
+      <view class="consent-panel__actions">
+        <view class="cbtn cbtn--ghost" bindtap="onConsentSkip">暂不填</view>
+        <view class="cbtn cbtn--primary" bindtap="onConsentAgree">同意并继续</view>
+      </view>
+      <view class="consent-panel__hint">选「暂不填」：提醒、记录、拍照存药箱仍可用，AI 整理与档案问答会停用。</view>
+    </view>
+  </view>
+
+  <!-- 底部操作 -->
+  <view class="footer">
+    <view class="footer__btn" wx:if="{{step > 0}}">
+      <big-button text="上一步" type="ghost" bind:tap="onPrev" />
+    </view>
+    <view class="footer__btn footer__btn--main">
+      <big-button
+        text="{{submitting ? '正在建档…' : (step === stepTotal - 1 ? '完成建档' : '下一步')}}"
+        type="primary"
+        loading="{{submitting}}"
+        bind:tap="onNext"
+      />
+    </view>
+  </view>
+
+  <!-- 完成建档的**页内确认**：不依赖 wx.showModal（真机上它可能弹不出来，
+       用户看到的就成了"点了没反应、建档永远完不成"，2026-10-28 修复） -->
+  <view class="mask" wx:if="{{confirmSubmitOpen}}">
+    <view class="confirm">
+      <view class="confirm__title">确认完成建档</view>
+      <view class="confirm__desc">{{confirmSubmitDesc}}</view>
+      <view class="confirm__actions">
+        <view class="cbtn cbtn--ghost" bindtap="onCancelSubmit" hover-class="is-pressed" hover-stay-time="80">再设置一下</view>
+        <view class="cbtn cbtn--primary" bindtap="onConfirmSubmit" hover-class="is-sunken" hover-stay-time="80">确认提交</view>
+      </view>
+    </view>
+  </view>
+</view>

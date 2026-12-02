@@ -1,0 +1,13 @@
+{
+  "name": "yinling-anban-cloudrun",
+  "version": "1.0.0",
+  "private": true,
+  "description": "银龄安伴 后端云托管服务（方案 B：async handler + 云数据库）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@cloudbase/node-sdk": "^3.10.0"
+  }
+}

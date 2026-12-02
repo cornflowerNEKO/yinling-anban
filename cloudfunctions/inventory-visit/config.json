@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "openapi": []
+  },
+  "triggers": [
+    {
+      "name": "inventory-visit-daily",
+      "type": "timer",
+      "config": "0 0 8 * * * *"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+<view
+  class="big-button big-button--{{type}} {{disabled || loading ? 'big-button--disabled' : ''}}"
+  catchtap="onTap"
+  hover-class="{{disabled || loading ? 'none' : 'big-button--hover'}}"
+  hover-stay-time="80"
+  aria-role="button"
+  aria-label="{{text}}"
+>
+  <view wx:if="{{loading}}" class="big-button__loading" aria-hidden="true"></view>
+  <text class="big-button__text">{{text}}</text>
+</view>

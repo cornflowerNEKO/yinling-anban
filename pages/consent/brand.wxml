@@ -1,0 +1,37 @@
+<!-- pages/consent/brand —— 品牌页（设计稿⑦）：
+     logo + 中英文名 + slogan + 一句定位 + 四个能力 + 版本号 -->
+<view class="page brand">
+  <view class="brand-logo">
+    <text class="brand-logo__glyph">👵👴</text>
+  </view>
+
+  <view class="brand-name">银龄安伴</view>
+  <view class="brand-en">YIN LING AN BAN</view>
+  <view class="brand-slogan">银龄有伴 · 用药无忧</view>
+
+  <view class="brand-intro">
+    <text>子女远程守护老人健康的贴心管家</text>
+    <text class="brand-intro__line">健康档案 × 药品库存 × 用药提醒 × 今日确认</text>
+  </view>
+
+  <view class="feature-row">
+    <view class="feature">
+      <text class="feature__icon">📋</text>
+      <text class="feature__text">健康档案</text>
+    </view>
+    <view class="feature">
+      <text class="feature__icon">💊</text>
+      <text class="feature__text">药品管理</text>
+    </view>
+    <view class="feature">
+      <text class="feature__icon">⏰</text>
+      <text class="feature__text">用药提醒</text>
+    </view>
+    <view class="feature">
+      <text class="feature__icon">❤️</text>
+      <text class="feature__text">远程守护</text>
+    </view>
+  </view>
+
+  <view class="brand-version">{{version}}</view>
+</view>

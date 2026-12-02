@@ -1,0 +1,614 @@
+/* 建档 3 屏：正文≥32rpx、热区≥88rpx、主色 #0A7A3D 配白字 5.43:1
+   颜色一律取自 styles/variables.wxss 的语义变量，本文件不写死色值 */
+.page {
+  padding: var(--gap-md) var(--gap-lg) 48rpx;
+}
+
+/* ===== 步骤指示：装入卡片，纵向排列避免三个标签横向挤压 ===== */
+.steps {
+  display: flex;
+  margin-bottom: var(--gap-lg);
+  padding: var(--gap-sm);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-card);
+  box-shadow: var(--shadow-card);
+}
+
+.steps__item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--touch-min);
+  margin-right: var(--gap-sm);
+  padding: 8rpx var(--gap-sm);
+  border-radius: var(--radius-md);
+  background-color: var(--color-fill-soft);
+}
+
+.steps__item:last-child {
+  margin-right: 0;
+}
+
+.steps__dot {
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 50%;
+  background-color: var(--color-fill-muted);
+  color: var(--color-text-muted);
+  font-size: var(--size-text-md);
+  line-height: 44rpx;
+  text-align: center;
+}
+
+.steps__label {
+  margin-top: 6rpx;
+  font-size: var(--size-text-md);
+  color: var(--color-text-secondary);
+}
+
+/* 当前步：主色实心，最高视觉权重 */
+.steps__item--on {
+  background-color: var(--color-primary);
+}
+
+.steps__item--on .steps__dot {
+  background-color: #ffffff;
+  color: var(--color-primary);
+}
+
+.steps__item--on .steps__label {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* 已完成：浅主色底，弱于当前步 */
+.steps__item--done {
+  background-color: var(--color-success-bg);
+}
+
+.steps__item--done .steps__dot {
+  background-color: var(--color-primary);
+  color: #ffffff;
+}
+
+.steps__item--done .steps__label {
+  color: var(--color-primary);
+}
+
+/* ===== 卡片 ===== */
+.card__title {
+  font-size: var(--size-text-lg);
+}
+
+/* 重点卡片（医嘱 / 忌口）：左侧色条建立层次，提示语说明「为什么填」 */
+.card--accent {
+  position: relative;
+  overflow: hidden;
+}
+
+.card--accent::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 8rpx;
+  background-color: var(--color-primary);
+}
+
+.card__hint {
+  margin-bottom: var(--gap-sm);
+  padding: var(--gap-sm) var(--gap-md);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-fill-soft);
+  font-size: var(--size-text-md);
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+/* ===== 表单 ===== */
+.form-row {
+  margin-bottom: var(--gap-md);
+}
+
+.form-row__label {
+  margin-bottom: 8rpx;
+  font-size: var(--size-text-md);
+  color: var(--color-text);
+}
+
+.required {
+  margin-left: 12rpx;
+  font-size: var(--size-text-md);
+  color: var(--color-danger-deep);
+}
+
+.form-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: 0 var(--gap-md);
+  border: 2rpx solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: #ffffff;
+  font-size: var(--size-text-md);
+  color: var(--color-text);
+}
+
+.form-input--mt {
+  margin-top: var(--gap-md);
+}
+
+.input-placeholder {
+  color: var(--color-text-muted);
+}
+
+.form-textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 176rpx;
+  padding: var(--gap-md);
+  border: 2rpx solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: #ffffff;
+  font-size: var(--size-text-md);
+  line-height: 1.6;
+  color: var(--color-text);
+}
+
+.form-textarea--mt {
+  margin-top: var(--gap-md);
+}
+
+.picker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--touch-min);
+  padding: 0 var(--gap-md);
+  border: 2rpx solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: #ffffff;
+  font-size: var(--size-text-md);
+  color: var(--color-text);
+}
+
+.picker--placeholder {
+  color: var(--color-text-muted);
+}
+
+.picker__arrow {
+  font-size: var(--size-text-lg);
+  color: var(--color-text-muted);
+}
+
+/* ===== 勾选 chips：选中态改为浅底 + 描边，比实心填充更柔和 ===== */
+.chip-group {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.chip {
+  min-width: 176rpx;
+  min-height: var(--touch-min);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 var(--gap-sm) var(--gap-sm) 0;
+  padding: 0 var(--gap-md);
+  border: 2rpx solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: #ffffff;
+  font-size: var(--size-text-md);
+  color: var(--color-text);
+}
+
+.chip--on {
+  border-color: var(--color-primary);
+  background-color: var(--color-success-bg);
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+/* ===== AI 整理结果 ===== */
+.row-between-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  font-size: var(--size-text-md);
+  color: var(--color-primary);
+}
+
+.med-item {
+  padding: var(--gap-md) 0;
+  border-bottom: 1rpx solid var(--color-border);
+}
+
+.med-item:last-child {
+  border-bottom: none;
+}
+
+.med-item__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.med-item__name {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--size-text-lg);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.med-item__badge {
+  flex-shrink: 0;
+  margin-left: var(--gap-sm);
+  padding: 4rpx 16rpx;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-warning-bg);
+  color: var(--color-warning-text);
+  font-size: var(--size-text-md);
+}
+
+.med-item__line {
+  margin-top: 8rpx;
+  font-size: var(--size-text-md);
+  color: var(--color-text-secondary);
+}
+
+.med-item__confirm {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  margin-top: var(--gap-sm);
+  font-size: var(--size-text-md);
+  color: var(--color-text-secondary);
+}
+
+.med-item__checkbox {
+  width: 48rpx;
+  height: 48rpx;
+  margin-right: var(--gap-sm);
+  border: 2rpx solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: #ffffff;
+  color: #ffffff;
+  font-size: var(--size-text-md);
+  line-height: 44rpx;
+  text-align: center;
+}
+
+.med-item__confirm--on {
+  color: var(--color-text);
+}
+
+.med-item__confirm--on .med-item__checkbox {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary);
+}
+
+.tip-line {
+  padding: 8rpx 0;
+  font-size: var(--size-text-md);
+  color: var(--color-text-secondary);
+}
+
+/* ===== 手动录入 ===== */
+.switch-row {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-min);
+}
+
+.switch {
+  position: relative;
+  width: 96rpx;
+  height: 56rpx;
+  border-radius: 28rpx;
+  background-color: var(--color-switch-off);
+  transition: background-color 0.2s;
+}
+
+.switch--on {
+  background-color: var(--color-primary);
+}
+
+.switch__dot {
+  position: absolute;
+  top: 6rpx;
+  left: 6rpx;
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 50%;
+  background-color: #ffffff;
+  transition: left 0.2s;
+}
+
+.switch--on .switch__dot {
+  left: 46rpx;
+}
+
+.switch-row__text {
+  margin-left: var(--gap-md);
+  font-size: var(--size-text-md);
+  color: var(--color-text);
+}
+
+/* ===== 底部操作 ===== */
+.footer {
+  display: flex;
+  align-items: center;
+  margin-top: var(--gap-lg);
+}
+
+.footer__btn {
+  flex: 1;
+}
+
+.footer__btn--main {
+  flex: 2;
+  margin-left: var(--gap-md);
+}
+
+/* 四级地区选择与字段说明：正文 ≥28rpx、对比度 ≥4.5:1 */
+.form-hint {
+  margin-bottom: 8rpx;
+  font-size: var(--size-text-md);
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+
+.card__hint-inline {
+  margin-left: 12rpx;
+  font-size: var(--size-text-md);
+  font-weight: 400;
+  color: var(--color-primary);
+}
+
+/* 步骤提示：选填说明（正文 30rpx、对比度 5.74:1） */
+.step-tip {
+  margin-bottom: 24rpx;
+  padding: 20rpx 24rpx;
+  border-radius: 16rpx;
+  background-color: #f2f4f7;
+  font-size: var(--size-text-md);
+  line-height: 1.7;
+  color: #666666;
+}
+
+/* ===== 建档第 2 步的独立同意面板（策划书 11.3）=====
+   修复（2026-09-28 用户实测）：本文件此前漏定义 .mask / .consent-panel* / .cbtn*，
+   面板 wx:if 打开后没有任何样式 —— 它被当成普通内容排在长表单末尾（屏幕外），
+   用户点「下一步」看不到任何变化、再点仍无反应，表现为「不能下一步」。
+   此处按工程基线 §5 补齐：盖屏遮罩 + 卡片面板、正文 ≥32rpx、热区 ≥88rpx、
+   白字底色用 --color-primary（5.43:1）。 */
+.mask {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--gap-lg);
+  background-color: rgba(0, 0, 0, 0.55);
+}
+
+.consent-panel {
+  width: 100%;
+  max-height: 84vh;
+  overflow-y: auto;
+  padding: var(--gap-lg);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-card);
+}
+
+.consent-panel__title {
+  font-size: var(--size-text-lg);
+  font-weight: 700;
+}
+
+.consent-panel__body {
+  margin-top: var(--gap-sm);
+  font-size: var(--size-text-md);
+  line-height: 1.7;
+  color: var(--color-text-secondary);
+}
+
+.consent-panel__strong {
+  margin-top: var(--gap-sm);
+  font-size: var(--size-text-md);
+  line-height: 1.7;
+  font-weight: 600;
+  color: var(--color-primary-dark);
+}
+
+.consent-panel__actions {
+  display: flex;
+  margin-top: var(--gap-lg);
+}
+
+.consent-panel__hint {
+  margin-top: var(--gap-md);
+  font-size: var(--size-text-md);
+  line-height: 1.6;
+  color: var(--color-text-muted);
+}
+
+.cbtn {
+  flex: 1;
+  min-height: var(--touch-min);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  font-size: var(--size-text-lg);
+  font-weight: 600;
+}
+
+.cbtn--ghost {
+  margin-right: var(--gap-sm);
+  border: 2rpx solid var(--color-border);
+  color: var(--color-text-secondary);
+  background-color: var(--color-card);
+  box-sizing: border-box;
+}
+
+.cbtn--primary {
+  background-color: var(--color-primary);
+  color: #ffffff;
+}
+
+/* AI 整理拒绝卡（wxml 一直在用，此前本文件漏定义样式）：
+   警示底色 + 深色文字（--color-warning-text #8A5B00 对比度 5.8:1，达正文口径） */
+.reject-card {
+  margin-top: var(--gap-sm);
+  padding: var(--gap-md);
+  border-radius: var(--radius-md);
+  background-color: var(--color-warning-bg);
+}
+
+.reject-card__title {
+  font-size: var(--size-text-md);
+  line-height: 1.7;
+  font-weight: 600;
+  color: var(--color-warning-text);
+}
+
+.reject-card__body {
+  margin-top: 8rpx;
+  font-size: var(--size-text-md);
+  line-height: 1.7;
+  color: var(--color-warning-text);
+}
+
+/* ============ 「其他」输入框 + 凭证图（2026-10-15）============ */
+.other-box {
+  margin-top: 32rpx;
+  padding: 32rpx;
+  background: var(--color-fill-soft, #F2FAF6);
+  border-radius: 32rpx;
+  border: 32rpx dashed var(--color-border, #E3F0EA);
+}
+.other-box__input {
+  width: 100%;
+  min-height: 80rpx;
+  font-size: 32rpx;
+  color: var(--color-text, #1F3B32);
+}
+.photo-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 32rpx;
+  margin-top: 32rpx;
+  padding-top: 32rpx;
+  border-top: 32rpx solid var(--color-border, #E3F0EA);
+}
+.photo-row__label {
+  width: 150rpx;
+  flex-shrink: 0;
+  font-size: 32rpx;
+  color: var(--color-text, #1F3B32);
+  line-height: 1.5;
+}
+.photo-row__label .hint {
+  display: block;
+  font-size: 32rpx;
+  color: var(--color-text-secondary, #5F7A70);
+}
+.photo-row__body {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 32rpx;
+}
+.photo-row__img {
+  width: 104rpx;
+  height: 104rpx;
+  border-radius: 32rpx;
+  background: #F2FAF6;
+  flex-shrink: 0;
+}
+.photo-row__actions {
+  display: flex;
+  gap: 32rpx;
+  flex-wrap: wrap;
+}
+.photo-row__btn {
+  min-height: 72rpx;
+  padding: 0 32rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 32rpx;
+  border: 32rpx solid var(--color-border, #E3F0EA);
+  background: #FFFFFF;
+  color: var(--color-primary, #1E7A5F);
+  font-size: 32rpx;
+}
+.photo-row__btn--ghost {
+  color: var(--color-text-secondary, #5F7A70);
+}
+/* AI 识别进行中：让用户看到点击生效了，也避免重复点击 */
+.photo-row__btn--busy {
+  color: var(--color-text-secondary, #5F7A70);
+  background: #F2FAF6;
+}
+/* 第 3 屏药盒位：没有左侧标签行，只要图 + 按钮 */
+.photo-row--compact {
+  padding-top: 24rpx;
+  margin-bottom: 24rpx;
+}
+.photo-row--compact .photo-row__btn {
+  min-height: 64rpx;
+  padding: 0 28rpx;
+  font-size: 32rpx; /* 适老化下限：<32rpx 会被 N12 门禁拦下 */
+}
+
+/* 完成建档的页内确认卡片（2026-10-28）：与老人端确认层同款，按钮热区足够大 */
+.confirm {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 620rpx;
+  padding: 40rpx 32rpx 28rpx;
+  border-radius: 24rpx;
+  background-color: var(--color-card);
+  box-shadow: 0 12rpx 48rpx rgba(0, 0, 0, 0.18);
+}
+.confirm__title {
+  font-size: var(--size-text-xl);
+  font-weight: 700;
+  color: var(--color-text);
+  text-align: center;
+}
+.confirm__desc {
+  margin: 20rpx 0 32rpx;
+  font-size: var(--size-text-lg);
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+.confirm__actions {
+  display: flex;
+  gap: 24rpx;
+}
+.confirm__actions .cbtn {
+  flex: 1;
+  min-height: var(--touch-min);
+  line-height: var(--touch-min);
+  text-align: center;
+}

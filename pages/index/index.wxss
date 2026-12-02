@@ -1,0 +1,480 @@
+/* pages/index/index.wxss —— 子女端首页（设计稿②）
+   适老化硬指标：正文 ≥32rpx、关键信息 ≥40rpx、点击热区 ≥88rpx；
+   白字只压在 --color-primary(5.24:1) / --color-danger-deep(6.47:1) 上。 */
+.page {
+  padding: var(--gap-md) var(--gap-md) calc(var(--gap-lg) + env(safe-area-inset-bottom));
+}
+
+/* 首屏入场：整屏内容从下方 12rpx 淡入。
+   只动 transform/opacity（合成层），不下沉到布局；420ms 一屏到底，不做逐块 stagger ——
+   逐块动画在 tab 页反复进出时反而显得"卡"，而首页最常被来回切。
+   骨架屏不参与这条动画（它是组件根节点，不在下面的选择器里）。 */
+.page > .greet,
+.page > .fam-row,
+.page > .alert-row,
+.page > .vital-row,
+.page > .quick,
+.page > .compliance-note,
+.page > .card {
+  animation: rise-in var(--dur-slow) var(--ease-out) both;
+}
+
+/* ---------- 问候 + 端切换胶囊 ---------- */
+.greet {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: var(--gap-lg);
+}
+
+.greet__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.greet__hi {
+  font-size: 44rpx;
+  font-weight: 800;
+  color: var(--color-text);
+}
+
+.greet__sub {
+  margin-top: 8rpx;
+  font-size: var(--size-text-md);
+  color: var(--color-text-secondary);
+}
+
+/* 首页右上角的「子女端 ⇄」：设计稿的端切换标志，点进「我的」换身份 */
+.mode-switch {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  margin-left: var(--gap-md);
+  padding: 0 24rpx;
+  border: 2rpx solid var(--color-primary-vivid);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-card);
+  box-shadow: var(--shadow-card);
+  transition: transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+}
+
+.mode-switch__avatar {
+  font-size: 36rpx;
+  line-height: 1;
+}
+
+.mode-switch__text {
+  margin-left: 8rpx;
+  font-size: var(--size-text-md);
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.mode-switch__arrows {
+  margin-left: 8rpx;
+  font-size: var(--size-text-md);
+  color: var(--color-primary);
+}
+
+/* ---------- 老人切换（设计稿②：圆形头像 + 下方称呼，t3 F10） ---------- */
+.fam-row {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: var(--gap-md);
+}
+
+.fam {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--touch-min);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8rpx 0;
+  transition: transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+}
+
+.fam__avatar {
+  width: 88rpx;
+  height: 88rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3rpx solid var(--color-border);
+  border-radius: 50%;
+  background-color: var(--color-chip-bg);
+  color: var(--color-primary);
+  font-size: 36rpx;
+  font-weight: 800;
+}
+
+.fam__name {
+  margin-top: 8rpx;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--size-text-md);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.fam--on .fam__avatar {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary);
+  color: #ffffff;
+}
+
+.fam--on .fam__name {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.fam--add .fam__avatar--add {
+  border-style: dashed;
+  border-color: var(--color-primary-vivid);
+  background-color: var(--color-card);
+}
+
+/* ---------- 今日用药进度 ---------- */
+.progress-head {
+  display: flex;
+  align-items: center;
+}
+
+/* 进度环：按完成比例画弧（与老人端 today.js 同一套 conic-gradient 口径，t3 F7）
+   外加一圈主色光晕 —— 它是这张卡的信息核心，值得成为视觉焦点。 */
+.progress-ring {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 50%;
+  background-color: var(--color-primary-light);
+  box-shadow: 0 0 0 8rpx var(--color-glow);
+}
+
+.progress-ring__num {
+  width: 88rpx;
+  height: 88rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background-color: var(--color-card);
+  color: var(--color-primary-dark);
+  font-size: var(--size-text-md);
+  font-weight: 800;
+}
+
+.progress-text {
+  flex: 1;
+  min-width: 0;
+  /* 20rpx（原 24rpx）：把省下的 4rpx 让给右侧「去确认」，
+     否则「18:30 还有 2 次待确认」在 375 宽屏上会折成两行、把确认按钮挤出垂直居中 */
+  margin: 0 20rpx;
+}
+
+.progress-text__title {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.progress-text__sub {
+  margin-top: 6rpx;
+  font-size: var(--size-text-md);
+  line-height: 1.45;
+  color: var(--color-text-secondary);
+}
+
+.progress-go {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  padding: 0 18rpx;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-chip-bg);
+  color: var(--color-primary);
+  font-size: var(--size-text-md);
+  font-weight: 700;
+  transition: transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+}
+
+/* ---------- 低库存 / 临期告警条 ---------- */
+.alert-row {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  margin-bottom: var(--gap-md);
+  padding: var(--gap-md);
+  border: 2rpx solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-warning-bg);
+  transition: transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+}
+
+.alert-row__icon {
+  font-size: 40rpx;
+  line-height: 1;
+}
+
+.alert-row__text {
+  flex: 1;
+  min-width: 0;
+  margin: 0 var(--gap-sm);
+  font-size: var(--size-text-md);
+  line-height: 1.5;
+  color: var(--color-warning-text);
+}
+
+.alert-row__go {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  padding: 0 24rpx;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-danger-deep);
+  color: #ffffff;
+  font-size: var(--size-text-md);
+  font-weight: 700;
+}
+
+/* ---------- 数据行：本周完成率 / 下次复诊 ---------- */
+.vital-row {
+  display: flex;
+  margin-bottom: var(--gap-md);
+}
+
+.vital {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--touch-min);
+  padding: var(--gap-md);
+  border: 2rpx solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-fill-soft);
+  transition: transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+}
+
+.vital + .vital {
+  margin-left: var(--gap-md);
+}
+
+.vital__label {
+  font-size: var(--size-text-md);
+  color: var(--color-text-secondary);
+}
+
+.vital__value {
+  margin-top: 6rpx;
+  font-size: 44rpx;
+  font-weight: 800;
+  color: var(--color-text);
+}
+
+/* 复诊日期最长是「12月31日」，用小一号避免换行 */
+.vital__value--sm {
+  font-size: 36rpx;
+  line-height: 1.4;
+}
+
+.vital__sub {
+  margin-top: 4rpx;
+  font-size: var(--size-text-md);
+  color: var(--color-text-muted);
+}
+
+/* ---------- 四宫格入口 ---------- */
+.quick {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: var(--gap-md);
+}
+
+/* 24% 而不是 23%：带角标那格（「1 缺药」）的内容最小宽度约 72px，
+   23% 下只有 69px，label 会被压成每行一个字（"药/品/管/理"竖排，手机上一眼就能看到）。
+   24% 把可用宽度提到 76px，四个 24% 之外留 4% 给 space-between 的间距。 */
+.quick__item {
+  width: 24%;
+  min-height: 176rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--gap-sm) 4rpx;
+  border-radius: var(--radius-md);
+  background-color: var(--color-card);
+  box-shadow: var(--shadow-rest);
+  transition: transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+}
+
+.quick__icon {
+  font-size: 48rpx;
+  line-height: 1.2;
+}
+
+.quick__label {
+  margin-top: 8rpx;
+  font-size: var(--size-text-md);
+  text-align: center;
+  color: var(--color-text);
+  /* 四字标签必须整行显示：中文字符允许逐字断行，不锁 nowrap 就会被角标挤成竖排 */
+  white-space: nowrap;
+}
+
+.quick__badge {
+  margin-top: 6rpx;
+  padding: 2rpx 10rpx;
+  max-width: 100%;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-warning-bg);
+  color: var(--color-warning-text);
+  font-size: var(--size-text-md);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- 常驻免责话术：逐字、常驻、不允许折叠 ---------- */
+.compliance-note {
+  margin: 0 0 var(--gap-lg);
+  padding: var(--gap-md);
+  border-left: 6rpx solid var(--color-primary-light);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-fill-soft);
+  font-size: var(--size-text-md);
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+
+/* ---------- 家里动态 ---------- */
+.dynamic-title {
+  display: flex;
+  align-items: center;
+  margin-bottom: var(--gap-sm);
+}
+
+.dynamic-title__dot {
+  width: 12rpx;
+  height: 12rpx;
+  margin-right: 12rpx;
+  border-radius: 50%;
+  background-color: var(--color-primary-vivid);
+}
+
+.dynamic-title__text {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+/* 「全部 ›」：设计稿②家里动态卡右上角（t3 F16），热区 ≥88rpx */
+.dynamic-title__all {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  padding-left: var(--gap-sm);
+  font-size: var(--size-text-md);
+  font-weight: 700;
+  color: var(--color-primary);
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+.dynamic-item {
+  padding: var(--gap-sm) 0;
+  border-bottom: 2rpx solid var(--color-border);
+  font-size: var(--size-text-md);
+  line-height: 1.6;
+  color: var(--color-text);
+}
+
+.dynamic-item:last-child {
+  border-bottom: none;
+}
+
+.dynamic-empty {
+  padding: var(--gap-sm) 0;
+  font-size: var(--size-text-md);
+  color: var(--color-text-secondary);
+}
+
+/* 「我的 · 身份切换与设置」这张卡已移除：2026-10-18 用户要求把它提到 tabBar 最右一栏
+   （与其他微信小程序一致），入口重复没有必要，样式一并删除（死样式守卫也会盯着）。 */
+
+/* ===== 游客态卡片（2026-10-20 审核驳回整改）=====
+   这张卡替代的是原来"一进来就跳登录页"的墙。
+   它不是遮罩、不是弹窗：页面其余部分（四宫格、底栏、免责声明）照常显示，
+   一个能点的功能都不锁，只是点下去会引导登录（见 index.js 各 goXxx 的 guest 分支）。
+   字号全部走 32rpx / 40rpx 两档，符合适老化下限；CTA 112rpx 与登录页主按钮同规格。 */
+.guest__title {
+  font-size: 40rpx;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--color-text);
+}
+
+.guest__desc {
+  margin-top: 12rpx;
+  font-size: var(--size-text-md);
+  line-height: 1.7;
+  color: var(--color-text-secondary);
+}
+
+.guest__list {
+  margin: var(--gap-md) 0;
+}
+
+/* 每行 88rpx：不是为了点（不可点），是为了行距够松，老人扫读时不会串行 */
+.guest__row {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-min);
+}
+
+.guest__ico {
+  flex: none;
+  width: 56rpx;
+  font-size: var(--size-text-lg);
+  line-height: 1.4;
+}
+
+.guest__txt {
+  flex: 1;
+  font-size: var(--size-text-md);
+  line-height: 1.6;
+  color: var(--color-text);
+}
+
+.guest__cta {
+  height: 112rpx;
+  border-radius: var(--radius-pill);
+  font-size: var(--size-text-lg);
+  line-height: 112rpx;
+  box-shadow: 0 8rpx 24rpx rgba(30, 122, 95, 0.22);
+}
+
+.guest__note {
+  margin-top: var(--gap-sm);
+  font-size: var(--size-text-md);
+  line-height: 1.7;
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
+/* 「了解银龄安伴」是文字链但保 88rpx 热区：想了解的人点得中，不想的人不占眼 */
+.guest__brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--touch-min);
+  font-size: var(--size-text-md);
+  font-weight: 600;
+  color: var(--color-primary);
+}

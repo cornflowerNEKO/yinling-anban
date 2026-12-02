@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "openapi": []
+  },
+  "triggers": [
+    {
+      "name": "quota-reset-daily",
+      "type": "timer",
+      "config": "0 1 0 * * * *"
+    }
+  ]
+}

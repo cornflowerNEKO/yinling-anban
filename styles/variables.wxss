@@ -1,0 +1,92 @@
+/* ============================================================
+   适老化颜色决议（口径见 docs/工程/工程基线.md §5，实测通过 node 复算）
+   WCAG 2.x 对比度公式：
+     线性化：c<=0.03928 时 c/12.92，否则 ((c+0.055)/1.055)^2.4
+     相对亮度：L = 0.2126R + 0.7152G + 0.0722B
+     对比度：ratio = (L亮 + 0.05) / (L暗 + 0.05)
+   设计稿（银龄安伴 薄荷绿）主色 #3FAE8C 配白字仅 2.75:1，不可作白字底色；
+   故拆成两个 token：
+     --color-primary        #1E7A5F  5.24:1 ✓（白字底色，页面主按钮/选中态）
+     --color-primary-dark   #17694F  6.62:1 ✓（按下态、渐变起点）
+     --color-primary-vivid  #3FAE8C  2.75:1 ✗（仅限白底上的图标/装饰/描边，禁止白字底）
+     --color-primary-light  #8FD8C0  仅装饰：进度槽、分割装饰
+     --color-danger-deep    #B91C1C  6.47:1 ✓（danger 大按钮白字底色）
+     --color-text-secondary #55695F  白底 5.88:1 ✓，浅底最低 4.98:1（#E3EFE9）✓
+    实测：L(#1E7A5F)=0.150→1.05/0.200=5.24；L(#17694F)=0.108→1.05/0.158=6.62；
+        L(#3FAE8C)=0.332→1.05/0.382=2.75；L(#B91C1C)=0.112→6.47；
+        L(#55695F)=0.128→5.88（白底），与 #E3EFE9 比 4.98
+   ============================================================ */
+page {
+  --color-primary: #1E7A5F;
+  --color-primary-dark: #17694F;
+  --color-primary-vivid: #3FAE8C;
+  --color-primary-light: #8FD8C0;
+  --color-danger: #fa5151;
+  --color-danger-deep: #B91C1C;
+  --color-warning: #ffc300;
+  --color-warning-accent: #F2734B;
+  --color-link: #576b95;
+
+  --color-text: #1F3B32;
+  /* 次级文字（t3 F18/F19，裁定 9）：#5F7A70 只在纯白底成立（4.66:1），压在浅底上全部不达标
+     （实测 on #EDF9F4=4.32 / #F2FAF6=4.39 / #F4FBF7=4.44 / #E3EFE9=3.95）。
+     统一换成 #55695F：白底 5.88、#F2FAF6 5.54、#EDF9F4 5.45、#F4FBF7 5.60、#E3EFE9 4.98，
+     浅底浅填充全档 ≥4.5:1。placeholder 同样用它（#93A8A0 白底仅 2.52:1，不得承载文字）。 */
+  --color-text-secondary: #55695F;
+  --color-text-placeholder: #55695F;
+
+  --color-border: #E3F0EA;
+  --color-bg: #F2FAF6;
+  --color-card: #ffffff;
+
+  /* ===== 语义色：收编此前散落在各页面 wxss 里的硬编码值 ===== */
+  --color-fill-muted: #E3EFE9;   /* 中性填充：步骤圆点底、骨架 */
+  --color-fill-soft: #F4FBF7;    /* 极浅填充：次级卡片、信息条 */
+  --color-chip-bg: #EDF9F4;      /* 胶囊标签底（设计稿 chip） */
+  --color-text-muted: #55695F;   /* 次级文字：提示文字、箭头（浅底全档 ≥4.5:1，复算值见 §5 注释） */
+  --color-switch-off: #dcdee2;   /* 开关关闭态轨道 */
+  --color-success-bg: #E7F6EF;   /* 成功徽标底（配 --color-primary 文字） */
+  --color-warning-bg: #FEEEE7;   /* 警示徽标底（设计稿 warn-bg） */
+  --color-warning-text: #8A5B00; /* 警示徽标文字（对比度 5.8:1） */
+
+  /* ===== 适老化字号/热区 token ===== */
+  --size-text-md: 32rpx; /* 正文下限 */
+  --size-text-lg: 40rpx; /* 关键信息/大按钮文字 */
+  --touch-min: 88rpx;    /* 点击热区最小高度 */
+
+  --radius-sm: 12rpx;
+  --radius-md: 24rpx;
+  --radius-lg: 40rpx;
+  --radius-pill: 999rpx; /* 胶囊：徽标、状态标签 */
+
+  --gap-sm: 16rpx;
+  --gap-md: 24rpx;
+  --gap-lg: 32rpx;
+
+  /* ===== 阴影分层 =====
+     原来只有一个 shadow-card，所有卡片同一个投影，页面读起来"平"。
+     现在分三级：rest（静置）/ raise（抬升，如宫格、可点卡片）/ sunken（内凹，如进度槽）。
+     绿色系投影而非黑色：黑投影压在薄荷绿底上会发灰，看着脏。 */
+  --shadow-card: 0 12rpx 36rpx rgba(46, 148, 119, 0.08);
+  --shadow-rest: 0 2rpx 8rpx rgba(23, 105, 79, 0.04), 0 12rpx 32rpx rgba(46, 148, 119, 0.07);
+  --shadow-raise: 0 8rpx 20rpx rgba(23, 105, 79, 0.10), 0 20rpx 48rpx rgba(46, 148, 119, 0.10);
+  --shadow-inset: inset 0 2rpx 6rpx rgba(23, 105, 79, 0.06);
+
+  /* ===== 装饰色（只用于光斑/描边/高光，禁止承载文字） ===== */
+  --color-hairline: #E6F3ED;            /* 卡片极细描边：白卡压在浅绿底上时不"飘" */
+  --color-sheen: rgba(255, 255, 255, 0.72); /* 卡片顶部高光 */
+  --color-glow: rgba(63, 174, 140, 0.20);   /* 进度环光晕 */
+
+  --gradient-primary: linear-gradient(135deg, #17694F 0%, #1E7A5F 100%);
+  /* 主色浅渐变：只用于白卡内部的柔和分层（如 hero 卡、进度卡），不承载白字 */
+  --gradient-mint: linear-gradient(180deg, #FBFEFC 0%, #F4FBF7 100%);
+
+  /* ===== 动效 token =====
+     统一一条缓动，避免各页各写一个 cubic-bezier 导致手感不一致。
+     只动画 transform / opacity —— 这两个走合成层，不触发布局与重绘（老人机性能优先）。 */
+  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
+  --dur-fast: 140ms;
+  --dur-base: 220ms;
+  --dur-slow: 420ms;
+}

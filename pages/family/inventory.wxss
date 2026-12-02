@@ -1,0 +1,258 @@
+/* pages/family/inventory —— 库存管理页
+   颜色/圆角/间距全部走 styles/variables.wxss 的 token，不硬编码色值。
+   复用药品页的 stats / stock-bar 视觉口径，两页看起来是同一套东西。 */
+
+.page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--gap-md);
+}
+
+/* 标题 + 口径说明：本页是全家共用的药箱，标题下面一行小字交代清楚 */
+.page-head__main {
+  flex: 1;
+  min-width: 0;
+  padding-right: var(--gap-sm);
+}
+
+.page-head__title {
+  font-size: 44rpx;
+  font-weight: 800;
+  color: var(--color-text);
+}
+
+.page-head__sub {
+  margin-top: 4rpx;
+  font-size: var(--size-text-md);
+  color: var(--color-text-secondary);
+}
+
+.page-head__add {
+  min-height: var(--touch-min);
+  display: flex;
+  align-items: center;
+  padding: 0 28rpx;
+  border: 3rpx solid var(--color-primary);
+  border-radius: var(--radius-pill);
+  color: var(--color-primary);
+  font-size: var(--size-text-md);
+  font-weight: 700;
+}
+
+/* ===== 统计条（与药品页同一套口径） ===== */
+.stats {
+  display: flex;
+  margin-bottom: var(--gap-md);
+  padding: var(--gap-md) 0;
+  border-radius: var(--radius-lg);
+  background-color: var(--color-card);
+  box-shadow: var(--shadow-card);
+}
+
+.stats__item {
+  flex: 1;
+  text-align: center;
+}
+
+.stats__num {
+  font-size: 52rpx;
+  font-weight: 800;
+  color: var(--color-primary);
+}
+
+.stats__num--warn {
+  color: var(--color-warning-text);
+}
+
+.stats__label {
+  margin-top: 4rpx;
+  font-size: var(--size-text-md);
+  color: var(--color-text-secondary);
+}
+
+/* ===== 单个库存行 ===== */
+.inv {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--touch-min);
+  padding: var(--gap-sm) 0;
+}
+
+.inv--hover {
+  background-color: var(--color-fill-soft);
+}
+
+.inv__main {
+  flex: 1;
+  min-width: 0;
+  padding-right: var(--gap-sm);
+}
+
+.inv__name {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.inv__name-text {
+  font-size: var(--size-text-lg);
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.inv__tag {
+  margin-left: 12rpx;
+  padding: 2rpx 18rpx;
+  border-radius: var(--radius-pill);
+  font-size: var(--size-text-md);
+  font-weight: 700;
+}
+
+.inv__tag--plain {
+  background-color: var(--color-fill-muted);
+  color: var(--color-text-secondary);
+}
+
+.inv__tag--low {
+  background-color: var(--color-warning-bg);
+  color: var(--color-warning-text);
+}
+
+.inv__tag--exp {
+  background-color: var(--color-warning-bg);
+  color: var(--color-warning-text);
+}
+
+.inv__tag--danger {
+  background-color: var(--color-danger-deep);
+  color: #ffffff;
+}
+
+/* 过期药品整行压灰，与 F-E02「置灰并显示提示」一致 */
+.inv--danger .inv__name-text,
+.inv--danger .stock-num__strong {
+  color: var(--color-text-secondary);
+}
+
+.inv__expired {
+  margin-top: 8rpx;
+  padding: 12rpx 16rpx;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-warning-bg);
+  color: var(--color-warning-text);
+  font-size: var(--size-text-md);
+  line-height: 1.5;
+}
+
+/* 孤儿库存的「删掉这条」：行内文字按钮，点它不触发整行跳转（wxml 上是 catchtap） */
+.inv__remove {
+  margin-left: 8rpx;
+  color: var(--color-danger);
+  text-decoration: underline;
+}
+
+/* ===== 余量进度条（以提醒阈值为基准，不猜包装总量） ===== */
+.stock-bar {
+  margin-top: 12rpx;
+  height: 16rpx;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-fill-muted);
+  overflow: hidden;
+}
+
+.stock-bar__fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-primary);
+}
+
+.stock-bar__fill--low {
+  background-color: var(--color-warning-accent);
+}
+
+.stock-num {
+  margin-top: 8rpx;
+  font-size: var(--size-text-md);
+  color: var(--color-text-secondary);
+}
+
+.stock-num__strong {
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.stock-num__strong--low {
+  color: var(--color-warning-text);
+}
+
+/* ===== 行内加减 ===== */
+.stepper {
+  flex: none;
+  display: flex;
+  align-items: center;
+}
+
+.stepper__btn {
+  width: 88rpx;
+  height: 88rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 12rpx;
+  border: 3rpx solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-fill-soft);
+  color: var(--color-text);
+  font-size: 44rpx;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* 白字只压在 --color-primary 上（对比度 5.24:1），不压 --color-primary-vivid（2.75:1） */
+.stepper__btn--plus {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary);
+  color: #ffffff;
+}
+
+.stepper__btn--busy {
+  opacity: 0.45;
+}
+
+.foot-note {
+  margin-top: var(--gap-sm);
+  padding: var(--gap-md);
+  border-radius: var(--radius-md);
+  background-color: var(--color-chip-bg);
+  color: var(--color-text-secondary);
+  font-size: var(--size-text-md);
+  line-height: 1.6;
+}
+
+/* 没有档案时的提示条（2026-11-04）：库存与档案是两件可以分开管的事，
+   没有档案时本页照常可用，只挂一行说明 + 建档入口。
+   与药品页 pages/family/medicine.wxss 的 .no-elder-tip 同一套口径（页面级样式不跨页）。 */
+.no-elder-tip {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+.no-elder-tip__text {
+  flex: 1;
+  min-width: 0;
+  /* 适老化：正文不小于 32rpx（结构检查会拦） */
+  font-size: 32rpx;
+  line-height: 1.5;
+  color: var(--text-secondary, #6b7280);
+}
+.no-elder-tip__btn {
+  flex: none;
+  padding: 12rpx 24rpx;
+  border-radius: 999rpx;
+  font-size: 32rpx;
+  color: var(--brand, #2f7d5d);
+  background: var(--brand-weak, rgba(47, 125, 93, 0.1));
+}

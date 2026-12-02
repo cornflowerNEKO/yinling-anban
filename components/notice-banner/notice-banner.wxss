@@ -1,0 +1,88 @@
+/* 通知能力受限横幅：正文≥32rpx、整行/关闭热区≥88rpx、配色用达标 token
+   文字对比度实测（node WCAG 复算）：
+   info   #1E7A5F vs #E7F6EF = 4.70:1 ✓
+   warn   #8A5B00 vs #FEEEE7 = 5.20:1 ✓
+   danger #B91C1C vs #FDECEC = 5.66:1 ✓ */
+.notice-banner {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: var(--touch-min);
+  padding: 12rpx var(--gap-md);
+  border-radius: var(--radius-md);
+  font-size: var(--size-text-md);
+  line-height: 1.5;
+}
+
+.notice-banner__bar {
+  flex-shrink: 0;
+  width: 8rpx;
+  min-height: 48rpx;
+  margin-right: var(--gap-sm);
+  border-radius: 4rpx;
+  background-color: currentColor;
+}
+
+.notice-banner__content {
+  flex: 1;
+  font-size: var(--size-text-md);
+  color: inherit;
+  word-break: break-all;
+}
+
+.notice-banner__close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  margin-left: var(--gap-sm);
+  border-radius: 50%;
+}
+
+/* 可选动作（如「再试一次」）：热区 ≥88rpx，颜色继承横幅，对比度沿用各 level 的达标值 */
+.notice-banner__action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  min-width: var(--touch-min);
+  min-height: var(--touch-min);
+  margin-left: var(--gap-sm);
+  padding: 0 var(--gap-md);
+  border: 2rpx solid currentColor;
+  border-radius: var(--radius-pill);
+  font-size: var(--size-text-md);
+  font-weight: 600;
+  color: inherit;
+}
+
+.notice-banner__action--hover {
+  background-color: rgba(0, 0, 0, 0.06);
+}
+
+.notice-banner__close--hover {
+  background-color: rgba(0, 0, 0, 0.06);
+}
+
+.notice-banner__close-icon {
+  font-size: var(--size-text-lg);
+  color: inherit;
+}
+
+.notice-banner--info {
+  background-color: var(--color-success-bg);
+  color: var(--color-primary);
+}
+
+.notice-banner--warn {
+  background-color: var(--color-warning-bg);
+  color: var(--color-warning-text);
+}
+
+.notice-banner--danger {
+  background-color: #FDECEC;
+  color: var(--color-danger-deep);
+}

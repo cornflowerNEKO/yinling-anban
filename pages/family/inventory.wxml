@@ -1,0 +1,154 @@
+<view class="page">
+  <view class="page-head">
+    <view class="page-head__main">
+      <view class="page-head__title">库存管理</view>
+      <view class="page-head__sub">全家的药箱，一盒一起算</view>
+    </view>
+    <view class="page-head__add" bindtap="goMedicine">去加药</view>
+  </view>
+
+  <notice-banner
+    wx:if="{{netError}}"
+    content="网络不太好，下面的数字可能不是最新的"
+    level="warn"
+    action-text="再试一次"
+    bind:action="onRetryNet"
+  />
+
+  <!-- 没有档案时的提示条（2026-11-04）：库存是家庭级的，可以与档案分开管理，
+       所以这里只挂一行说明 + 建档入口，下面的库存照常列、照样能加减。
+       只有"连一味药品都没有"才退回整页空态（与药品页同一口径）。 -->
+  <view class="card no-elder-tip" wx:if="{{!loading && !netError && !hasElder && totalCount}}">
+    <view class="no-elder-tip__text">还没有家人档案：这些余量先记在药箱里，建档后就能分配给人</view>
+    <view class="no-elder-tip__btn" bindtap="goBind" hover-class="is-pressed" hover-stay-time="80">去建档</view>
+  </view>
+
+  <!-- 统计条：以服务端库存条目上的 low / expiring / expired 装饰字段为准（与通知链路同口径） -->
+  <view class="stats">
+    <view class="stats__item">
+      <view class="stats__num">{{totalCount}}</view>
+      <view class="stats__label">在管药品</view>
+    </view>
+    <view class="stats__item">
+      <view class="stats__num stats__num--warn">{{lowCount}}</view>
+      <view class="stats__label">库存不足</view>
+    </view>
+    <view class="stats__item">
+      <view class="stats__num">{{expiringCount}}</view>
+      <view class="stats__label">快到期</view>
+    </view>
+  </view>
+
+  <!-- 要处理的：过期 / 库存紧张 / 临期 / 还没录余量 -->
+  <view class="card" wx:if="{{alertList.length}}">
+    <view class="card__title">要处理（{{alertList.length}}）</view>
+    <view class="row" wx:for="{{alertList}}" wx:key="medId">
+      <view
+        class="inv inv--{{item.tagKind}}"
+        data-inv-id="{{item.invId}}"
+        data-med-id="{{item.medId}}"
+        bindtap="goEdit"
+        hover-class="inv--hover"
+      >
+        <view class="inv__main">
+          <view class="inv__name">
+            <text class="inv__name-text">{{item.name}}</text>
+            <view class="inv__tag inv__tag--{{item.tagKind}}">{{item.tagText}}</view>
+          </view>
+          <view class="stock-bar" wx:if="{{item.managed}}">
+            <view
+              class="stock-bar__fill {{item.low || item.expired ? 'stock-bar__fill--low' : ''}}"
+              style="width: {{item.ratio}}%"
+            ></view>
+          </view>
+          <view class="stock-num">
+            <text class="stock-num__strong">{{item.stockText}}</text>
+            <text wx:if="{{item.managed && item.thresholdText}}"> · 低于 {{item.thresholdText}} 会提醒</text>
+            <text wx:if="{{item.daysText}}"> · 约剩 {{item.daysText}}</text>
+            <text wx:else> · 点这行填有效期</text>
+          </view>
+          <view class="inv__expired" wx:if="{{item.expired}}">
+            已于 {{item.expiredText}} 过期，请与医生或药师确认还能不能吃。
+          </view>
+          <!-- 孤儿库存（药品已删）：没有药品可以点进去补，只能给一个删除出口 -->
+          <view class="inv__expired" wx:if="{{item.orphaned}}">
+            这味药已经不在药品清单里了，这条余量记录留着也补不上。
+            <text
+              class="inv__remove"
+              data-inv-id="{{item.invId}}"
+              catchtap="onRemoveOrphan"
+            >删掉这条</text>
+          </view>
+        </view>
+        <!-- 行内加减：只改余量这一个字段，有效期与阈值去表单里改。
+             没有药品的退化行不给加减（加了也只会报「未找到该药品」），只留删除出口。 -->
+        <view class="stepper" catchtap="noop" wx:if="{{!item.raw}}">
+          <view
+            class="stepper__btn {{savingId === item.medId ? 'stepper__btn--busy' : ''}}"
+            data-med-id="{{item.medId}}"
+            data-dir="-1"
+            bindtap="onStep"
+          >−</view>
+          <view
+            class="stepper__btn stepper__btn--plus {{savingId === item.medId ? 'stepper__btn--busy' : ''}}"
+            data-med-id="{{item.medId}}"
+            data-dir="1"
+            bindtap="onStep"
+          >＋</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 正常的：不占地方，一行一个药名 + 余量 + 加减 -->
+  <view class="card" wx:if="{{normalList.length}}">
+    <view class="card__title">余量正常（{{normalList.length}}）</view>
+    <view class="row" wx:for="{{normalList}}" wx:key="medId">
+      <view
+        class="inv"
+        data-inv-id="{{item.invId}}"
+        data-med-id="{{item.medId}}"
+        bindtap="goEdit"
+        hover-class="inv--hover"
+      >
+        <view class="inv__main">
+          <view class="inv__name"><text class="inv__name-text">{{item.name}}</text></view>
+          <view class="stock-num">
+            <text class="stock-num__strong">{{item.stockText}}</text>
+            <text wx:if="{{item.daysText}}"> · 约剩 {{item.daysText}}</text>
+            <text wx:if="{{item.expiring}}"> · {{item.expiredText}} 到期</text>
+          </view>
+        </view>
+        <view class="stepper" catchtap="noop">
+          <view
+            class="stepper__btn {{savingId === item.medId ? 'stepper__btn--busy' : ''}}"
+            data-med-id="{{item.medId}}"
+            data-dir="-1"
+            bindtap="onStep"
+          >−</view>
+          <view
+            class="stepper__btn stepper__btn--plus {{savingId === item.medId ? 'stepper__btn--busy' : ''}}"
+            data-med-id="{{item.medId}}"
+            data-dir="1"
+            bindtap="onStep"
+          >＋</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空态（2026-11-04）：三种"空"要分得清 —— 没登录 / 没建档 / 真的没药。
+       没登录只说"登录后查看"，不再劝人去录药（那时连数据都取不到）。 -->
+  <empty
+    wx:if="{{!loading && !totalCount && !netError}}"
+    text="{{guest ? '登录后查看全家的余量' : (!hasElder ? '还没有家人档案' : '全家还没有药品')}}"
+    tip="{{guest ? '余量和药品跟着账号走，换手机也不会丢' : '先去「药品」里录入第一种药，再回来记余量'}}"
+    action-text="{{guest ? '微信一键登录' : '去加药'}}"
+    bind:action="onEmptyAction"
+  />
+
+  <!-- 脚注对游客没意义（他连数据都还没取到），别让人误以为"这些余量已经在管" -->
+  <view class="foot-note" wx:if="{{!loading && !guest}}">
+    这里的余量是全家共用的（一盒药谁吃都从这一盒扣）：点药名可以填有效期和提醒阈值，阈值留空就按 3 天量自动算；「已吃」会自动扣余量，扣到提醒线以下会给家人一条提醒。
+  </view>
+</view>

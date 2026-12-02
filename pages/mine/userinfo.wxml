@@ -1,0 +1,46 @@
+<!-- pages/mine/userinfo —— 更改个人信息（头像与昵称）
+     口径（2026-10-15 用户定）：
+       · 头像只有**一个**按钮「更改头像」，点了弹「拍照 / 从相册选择」；
+       · 选完**不立刻上传**，只暂存预览，等「确认修改」；
+       · 昵称的按钮挪到输入框**下面**，与头像共用同一个「确认修改」；
+       · 微信头像授权不在这页（在登录页提示）。 -->
+<view class="page">
+  <view class="card">
+    <view class="card-title">头像</view>
+    <view class="row">
+      <image class="avatar" wx:if="{{avatarSrc}}" src="{{avatarSrc}}" mode="aspectFill" />
+      <view class="avatar avatar--ph" wx:else>已</view>
+      <view class="hint" wx:if="{{pendingAvatar}}">已选好新头像，<text class="strong">点下面的「确认修改」才会保存</text>。</view>
+      <view class="hint" wx:else>点下面的「更改头像」，可以拍照或从相册选一张。</view>
+    </view>
+    <!-- 唯一的换头像入口；来源（拍照/相册）由点击后的选择框决定 -->
+    <view class="btn btn--primary" bindtap="onChangeAvatar">更改头像</view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">昵称</view>
+    <input
+      class="input"
+      type="text"
+      maxlength="20"
+      value="{{nickName}}"
+      bindinput="onNickInput"
+      bindblur="onNickBlur"
+      bindchange="onNickBlur"
+      placeholder="点这里填写昵称"
+      placeholder-class="ph"
+    />
+    <view class="hint">昵称只用于本小程序内显示。</view>
+  </view>
+
+  <!-- 唯一的提交入口：头像与昵称一起提交。
+       失败原因显示在按钮上方（toast 一闪而过，页面文字能慢慢看）。 -->
+  <view class="err" wx:if="{{err}}">{{err}}</view>
+  <view class="btn btn--primary btn--submit" bindtap="onConfirm">{{busy ? '保存中…' : '确认修改'}}</view>
+  <view class="btns">
+    <view class="btn btn--ghost" wx:if="{{pending}}" bindtap="onReset">放弃改动</view>
+    <view class="btn btn--ghost" bindtap="onBack">返回</view>
+  </view>
+  <view class="link" bindtap="onOpenContract">查看《用户隐私保护指引》</view>
+  <view class="tip">改完头像或昵称后，点上面的「确认修改」才会提交保存。</view>
+</view>

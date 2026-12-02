@@ -1,0 +1,53 @@
+/* components/elder-tabbar —— 老人端底栏：热区 116rpx、文字 34rpx、图标 68rpx
+   字号/图标按设计稿《完整原型》:144-145 取原值（17px=34rpx、34px=68rpx）：
+   t3 F6 上一轮只修到硬指标下限（32rpx/56rpx），34rpx 本身已 ≥32rpx 硬下限，
+   所以这里没有「硬指标 vs 设计稿」的冲突，直接对齐设计稿（t5 F-R2）。
+   行高按 1 / 1.2 收紧，让 68 + 2 + 41 = 111rpx 装得进 116rpx 的栏高。 */
+.etab {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1rpx solid var(--color-border);
+  background-color: var(--color-card);
+  box-shadow: 0 -8rpx 24rpx rgba(46, 148, 119, 0.06);
+}
+
+.etab__item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 116rpx;
+  color: var(--color-text-muted);
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+.etab__icon {
+  font-size: 68rpx;
+  line-height: 1;
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+
+.etab__text {
+  margin-top: 2rpx;
+  font-size: 34rpx;
+  line-height: 1.2;
+  color: inherit;
+}
+
+.etab__item--on {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.etab__item--on .etab__icon {
+  filter: none;
+  opacity: 1;
+}
+

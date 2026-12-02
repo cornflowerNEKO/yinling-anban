@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "药品管理",
+  "usingComponents": {
+    "empty": "/components/empty/empty",
+    "notice-banner": "/components/notice-banner/notice-banner"
+  }
+}

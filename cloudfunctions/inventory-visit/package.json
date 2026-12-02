@@ -1,0 +1,9 @@
+{
+  "name": "inventory-visit",
+  "version": "1.0.0",
+  "description": "银龄安伴 - 库存扣减、有效期扫描与复诊前 3 天提醒（需微信云环境运行，本地以 mock 替代）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

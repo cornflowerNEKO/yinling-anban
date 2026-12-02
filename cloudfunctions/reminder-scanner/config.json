@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "openapi": []
+  },
+  "triggers": [
+    {
+      "name": "reminder-scan-5min",
+      "type": "timer",
+      "config": "0 */5 * * * * *"
+    }
+  ]
+}

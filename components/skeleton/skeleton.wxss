@@ -1,0 +1,198 @@
+/* components/skeleton —— 首屏骨架屏
+   两件事决定了它的实现方式：
+   1) 动画只用 transform：整屏只有一个扫光层（.sk::after），不是每块各扫一次。
+      20 多块同时跑动画在中低端安卓上会掉帧，而扫光只需要一个合成层；
+      白卡本身是白的，扫光掠过灰块时才可见 —— 层次天然正确。
+   2) 尺寸与真实布局逐块对齐（问候 / 头像行 / 大卡 / 两格 / 四宫格 / 时段卡），
+      这样内容到位时不会整屏跳动（CLS=0），老人不会「看花眼」。 */
+
+.sk {
+  position: relative;
+  overflow: hidden;
+}
+
+/* 扫光层：指向上方 100deg，从左侧扫到右侧，1.8s 一轮。
+   骨架通常只活 300-800ms，扫一两轮就消失；慢网时也只是缓慢循环，不刺眼。 */
+.sk::after {
+  content: "";
+  position: absolute;
+  top: -10%;
+  left: 0;
+  z-index: 2;
+  width: 64%;
+  height: 120%;
+  background-image: linear-gradient(
+    100deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.62) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: translateX(-120%);
+  animation: sk-sweep 1.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes sk-sweep {
+  0% {
+    transform: translateX(-120%);
+  }
+
+  60%,
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+/* ===== 基础块 ===== */
+.sk__bar {
+  height: 28rpx;
+  margin-bottom: 16rpx;
+  border-radius: 8rpx;
+  background-color: #E7F1EC;
+}
+
+.sk__bar--title {
+  height: 40rpx;
+  margin-bottom: 20rpx;
+  border-radius: 10rpx;
+}
+
+.sk__bar--line {
+  height: 26rpx;
+}
+
+.sk__bar--tiny {
+  height: 22rpx;
+  margin-bottom: 0;
+}
+
+.sk__bar--value {
+  height: 44rpx;
+  margin: 12rpx 0 0;
+  border-radius: 10rpx;
+}
+
+.sk__bar--pill {
+  height: 60rpx;
+  border-radius: 999rpx;
+}
+
+.sk__bar--med {
+  height: 40rpx;
+  border-radius: 10rpx;
+}
+
+.sk__bar--track {
+  height: 12rpx;
+  margin: 24rpx 0 0;
+  border-radius: 999rpx;
+}
+
+.sk__circle {
+  border-radius: 50%;
+  background-color: #E7F1EC;
+}
+
+.sk__circle--lg {
+  width: 88rpx;
+  height: 88rpx;
+  margin: 0 auto 12rpx;
+}
+
+.sk__circle--sm {
+  width: 64rpx;
+  height: 64rpx;
+  margin: 0 auto 12rpx;
+}
+
+.sk__circle--ring {
+  flex: none;
+  width: 132rpx;
+  height: 132rpx;
+}
+
+/* ===== 组合块 ===== */
+.sk__fams {
+  display: flex;
+  margin-bottom: var(--gap-md, 24rpx);
+}
+
+.sk__fam {
+  flex: 1;
+  min-width: 0;
+  padding: 8rpx 0;
+  text-align: center;
+}
+
+.sk__card {
+  margin-bottom: var(--gap-md, 24rpx);
+  padding: var(--gap-lg, 32rpx);
+  border: 1rpx solid var(--color-hairline, #E6F3ED);
+  border-radius: var(--radius-lg, 40rpx);
+  background-color: #ffffff;
+  box-shadow: var(--shadow-rest, 0 12rpx 36rpx rgba(46, 148, 119, 0.07));
+}
+
+/* 卡片里的最后一个占位块不留下多余的底边距（否则骨架比真实内容高） */
+.sk__card > .sk__bar:last-child {
+  margin-bottom: 0;
+}
+
+.sk__row {
+  display: flex;
+  align-items: center;
+}
+
+.sk__row-body {
+  flex: 1;
+  min-width: 0;
+  margin-left: var(--gap-md, 24rpx);
+}
+
+.sk__duo {
+  display: flex;
+  margin-bottom: var(--gap-md, 24rpx);
+}
+
+.sk__tile {
+  flex: 1;
+  min-width: 0;
+  padding: var(--gap-md, 24rpx);
+  border: 1rpx solid var(--color-hairline, #E6F3ED);
+  border-radius: var(--radius-md, 24rpx);
+  background-color: #ffffff;
+}
+
+.sk__tile + .sk__tile {
+  margin-left: var(--gap-md, 24rpx);
+}
+
+.sk__grid {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: var(--gap-md, 24rpx);
+}
+
+.sk__grid-item {
+  width: 23%;
+  padding: var(--gap-md, 24rpx) 8rpx;
+  border-radius: var(--radius-md, 24rpx);
+  background-color: #ffffff;
+  text-align: center;
+}
+
+.sk__btns {
+  display: flex;
+  margin-top: var(--gap-md, 24rpx);
+}
+
+.sk__btn {
+  flex: 1;
+  height: 104rpx;
+  border-radius: var(--radius-md, 24rpx);
+  background-color: #E7F1EC;
+}
+
+.sk__btn + .sk__btn {
+  margin-left: 16rpx;
+}

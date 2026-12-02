@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "今日用药",
+  "usingComponents": {
+    "empty": "/components/empty/empty",
+    "notice-banner": "/components/notice-banner/notice-banner",
+    "skeleton": "/components/skeleton/skeleton"
+  }
+}

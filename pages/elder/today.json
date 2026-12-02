@@ -1,0 +1,12 @@
+{
+  "navigationBarTitleText": "💊 用药提醒",
+  "backgroundColor": "#f5f6f8",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "empty": "/components/empty/empty",
+    "notice-banner": "/components/notice-banner/notice-banner",
+    "elder-tabbar": "/components/elder-tabbar/elder-tabbar",
+    "elder-head": "/components/elder-head/elder-head",
+    "skeleton": "/components/skeleton/skeleton"
+  }
+}

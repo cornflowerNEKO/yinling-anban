@@ -1,0 +1,279 @@
+/* pages/consent/privacy —— 适老化：正文 ≥32rpx、热区 ≥88rpx、对比度 ≥4.5:1 */
+page {
+  --p: #1E7A5F;
+  --ink: #1F3B32;
+  --ink-2: #5F7A70;
+  --line: #E3F0EA;
+  --bg: #F2FAF6;
+  --card: #FFFFFF;
+  --danger: #B91C1C;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-size: 32rpx;
+}
+
+.page {
+  min-height: 100vh;
+  padding: 32rpx;
+}
+
+.head__title {
+  font-size: 40rpx;
+  font-weight: 700;
+}
+
+.head__meta {
+  margin-top: 8rpx;
+  font-size: 32rpx;
+  color: var(--ink-2);
+}
+
+.intro {
+  margin: 24rpx 0;
+  padding: 24rpx;
+  border-radius: 16rpx;
+  background-color: #EAF6EF;
+  color: #0A5C33;
+  font-size: 32rpx;
+  line-height: 1.7;
+}
+
+.card {
+  margin-bottom: 24rpx;
+  padding: 32rpx;
+  border-radius: 24rpx;
+  background-color: var(--card);
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.04);
+}
+
+.auth__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.auth__name {
+  flex: 1;
+  font-size: 36rpx;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.auth__state {
+  flex-shrink: 0;
+  margin-left: 16rpx;
+  padding: 8rpx 20rpx;
+  border-radius: 999rpx;
+  background-color: #ECEEF0;
+  color: var(--ink-2);
+  font-size: var(--size-text-md);
+}
+
+.auth__state--on {
+  background-color: #EAF6EF;
+  color: #0A5C33;
+}
+
+.auth__block {
+  margin-top: 20rpx;
+}
+
+.auth__label {
+  font-size: var(--size-text-md);
+  color: var(--ink-2);
+}
+
+.auth__text {
+  margin-top: 6rpx;
+  font-size: 32rpx;
+  line-height: 1.7;
+}
+
+.auth__actions {
+  display: flex;
+  margin-top: 28rpx;
+}
+
+.auth__btn {
+  flex: 1;
+  min-height: 96rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 20rpx;
+  font-size: 40rpx;
+  font-weight: 600;
+  box-sizing: border-box;
+}
+
+.auth__btn--ghost {
+  background-color: var(--p);
+  color: #FFFFFF;
+}
+
+.auth__btn--plain {
+  border: 3rpx solid var(--p);
+  color: var(--p);
+  background-color: var(--card);
+}
+
+.auth__btn--busy {
+  opacity: 0.6;
+}
+
+.card--danger {
+  border: 2rpx solid #F3D6D6;
+}
+
+.danger__title {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: var(--danger);
+}
+
+.danger__text {
+  margin-top: 12rpx;
+  font-size: 32rpx;
+  line-height: 1.7;
+  color: var(--ink-2);
+}
+
+.danger__btn {
+  min-height: var(--touch-min, 88rpx);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 24rpx;
+  border-radius: 20rpx;
+  background-color: var(--danger);
+  color: #FFFFFF;
+  font-size: 40rpx;
+  font-weight: 600;
+}
+
+.card--receipt {
+  border: 2rpx solid #CBE6D6;
+}
+
+.receipt__title {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #0A5C33;
+}
+
+.receipt__body {
+  margin-top: 12rpx;
+  font-size: 32rpx;
+  line-height: 1.7;
+}
+
+.receipt__meta {
+  margin-top: 8rpx;
+  font-size: var(--size-text-md);
+  color: var(--ink-2);
+}
+
+.big-btn {
+  min-height: 96rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 24rpx;
+  border-radius: 20rpx;
+  font-size: 40rpx;
+  font-weight: 600;
+}
+
+.big-btn--primary {
+  background-color: var(--p);
+  color: #FFFFFF;
+}
+
+/* 二次确认弹层 */
+.mask {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32rpx;
+  background-color: rgba(0, 0, 0, 0.55);
+}
+
+.confirm {
+  width: 100%;
+  max-height: 86vh;
+  overflow-y: auto;
+  padding: 40rpx;
+  border-radius: 28rpx;
+  background-color: var(--card);
+}
+
+.confirm__title {
+  font-size: 40rpx;
+  font-weight: 700;
+}
+
+.confirm__body {
+  margin-top: 16rpx;
+  font-size: 32rpx;
+  line-height: 1.7;
+  color: var(--ink-2);
+}
+
+.confirm__cascade {
+  margin-top: 16rpx;
+  font-size: var(--size-text-md);
+  line-height: 1.7;
+  color: #8A5B00;
+}
+
+.confirm__hint {
+  margin-top: 24rpx;
+  font-size: 32rpx;
+}
+
+.confirm__input {
+  margin-top: 12rpx;
+  min-height: 96rpx;
+  padding: 0 24rpx;
+  border: 2rpx solid var(--line);
+  border-radius: 16rpx;
+  font-size: 36rpx;
+}
+
+.confirm__actions {
+  display: flex;
+  margin-top: 32rpx;
+}
+
+.cbtn {
+  flex: 1;
+  min-height: 104rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 8rpx;
+  border-radius: 20rpx;
+  font-size: 40rpx;
+  font-weight: 600;
+}
+
+.cbtn--ghost {
+  border: 3rpx solid var(--p);
+  color: var(--p);
+  background-color: var(--card);
+}
+
+.cbtn--danger {
+  background-color: var(--danger);
+  color: #FFFFFF;
+}
+
+.cbtn--busy {
+  opacity: 0.6;
+}

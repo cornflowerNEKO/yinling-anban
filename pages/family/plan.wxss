@@ -1,0 +1,228 @@
+/* pages/family/plan —— 设计⑥：正文 ≥32rpx、关键信息 ≥40rpx、热区 ≥88rpx */
+.page {
+  padding-bottom: 48rpx;
+}
+
+/* tab 切换没有系统转场，补一层淡入（keyframes 在 app.wxss，四个 tab 页共用） */
+.page > .page-head,
+.page > .card,
+.page > .empty {
+  animation: rise-in var(--dur-slow) var(--ease-out) both;
+}
+
+.page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--gap-md);
+}
+
+.page-head__title {
+  flex: 1;
+  min-width: 0;
+  font-size: 44rpx;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.page-head__manage {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: var(--touch-min);
+  padding-left: var(--gap-sm);
+  font-size: var(--size-text-md);
+  color: var(--color-primary);
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+/* ===== 今日完成进度 ===== */
+.progress {
+  display: flex;
+  align-items: center;
+}
+
+/* 进度环：按完成比例画弧（与老人端 today.js / 首页 index.wxss 同一套 conic-gradient 口径，t3 F7） */
+.progress__ring {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 112rpx;
+  height: 112rpx;
+  border-radius: 50%;
+  background-color: var(--color-primary-light);
+}
+
+.progress__ring-num {
+  width: 80rpx;
+  height: 80rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background-color: var(--color-card);
+  font-size: var(--size-text-md);
+  font-weight: 700;
+  color: var(--color-primary-dark);
+}
+
+.progress__txt {
+  flex: 1;
+  min-width: 0;
+  margin-left: var(--gap-md);
+}
+
+.progress__title {
+  font-size: var(--size-text-lg);
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.progress__sub {
+  margin-top: 6rpx;
+  font-size: var(--size-text-md);
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+
+.progress__bar {
+  margin-top: var(--gap-md);
+  height: 16rpx;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-fill-muted);
+  overflow: hidden;
+}
+
+.progress__fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-primary-vivid);
+}
+
+/* ===== 时段分组：左侧时间胶囊 + 右侧用药条目 ===== */
+.slot {
+  display: flex;
+}
+
+.slot__time {
+  flex-shrink: 0;
+  width: 112rpx;
+  text-align: center;
+}
+
+.slot__label {
+  font-size: var(--size-text-lg);
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.slot__hour {
+  margin-top: 4rpx;
+  font-size: var(--size-text-md);
+  color: var(--color-text-secondary);
+}
+
+.slot__meds {
+  flex: 1;
+  min-width: 0;
+  margin-left: var(--gap-md);
+}
+
+.med-item {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  min-height: var(--touch-min);
+  margin-bottom: var(--gap-sm);
+  padding: var(--gap-sm) var(--gap-md);
+  border: 1rpx solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-fill-soft);
+}
+
+.med-item:last-child {
+  margin-bottom: 0;
+}
+
+.med-item--pending {
+  background-color: var(--color-warning-bg);
+  border-color: var(--color-warning-accent);
+}
+
+.med-item__cb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44rpx;
+  height: 44rpx;
+  border: 3rpx solid var(--color-border);
+  border-radius: 50%;
+  font-size: var(--size-text-md);
+  color: #ffffff;
+}
+
+.med-item__cb--done {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary);
+}
+
+.med-item__info {
+  flex: 1;
+  min-width: 0;
+  margin-left: var(--gap-sm);
+}
+
+.med-item__name {
+  font-size: var(--size-text-md);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.med-item__status {
+  margin-top: 4rpx;
+  font-size: var(--size-text-md);
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+
+.med-item__st {
+  flex-shrink: 0;
+  margin-left: var(--gap-sm);
+  font-size: var(--size-text-md);
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.med-item__actions {
+  display: flex;
+  flex-shrink: 0;
+  margin-left: var(--gap-sm);
+}
+
+.mini-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 152rpx;
+  min-height: var(--touch-min);
+  margin-left: var(--gap-sm);
+  padding: 0 var(--gap-md);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-primary);
+  color: #ffffff;
+  font-size: var(--size-text-md);
+  font-weight: 600;
+  transition: transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+}
+
+.mini-btn--ghost {
+  background-color: var(--color-card);
+  border: 2rpx solid var(--color-primary);
+  color: var(--color-primary);
+}
+
+.mini-btn--busy {
+  opacity: 0.5;
+}

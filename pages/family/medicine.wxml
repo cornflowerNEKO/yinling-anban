@@ -1,0 +1,124 @@
+<!-- pages/family/medicine —— 设计⑤「家庭药箱 · 余量库存」（tabBar 页，不画底栏） -->
+<view class="page">
+  <!-- 头部：这是全家的药箱，不跟某位家人的切换走，所以标题按家庭口径写。
+       「＋ 添加药品」已按用户要求移到页面底部的大按钮（原扫码按钮的位置）
+       ——底部按钮比右上角小字更容易点中，子女端多为中老年用户。 -->
+  <view class="page-head">
+    <view class="page-head__title">全家的药</view>
+    <view class="page-head__actions">
+      <view class="page-head__add page-head__add--ghost" bindtap="goInventoryPage" hover-class="is-pressed" hover-stay-time="80">库存管理</view>
+    </view>
+  </view>
+
+  <notice-banner
+    wx:if="{{netError}}"
+    content="网络不太好，下面的数字可能不是最新的"
+    level="warn"
+    action-text="再试一次"
+    bind:action="onRetryNet"
+  />
+
+  <!-- 待补全：从「拍照识药」存进来的药只有名字，没有服用时间就没有用药计划，
+       老人端永远不会收到提醒。以前只在规格行写一句灰字「还没排时间」，很容易滑过去。
+       家庭药箱里还有第二种情况：药还在箱子里没分配给任何家人，同样没人会被提醒，
+       所以横幅文案一并说清，计数也把两种都算上。 -->
+  <notice-banner
+    wx:if="{{pendingCount > 0}}"
+    content="有 {{pendingCount}} 个药还没排时间或还没分配给家人，老人端不会提醒"
+    level="warn"
+    action-text="去补全"
+    bind:action="onFixPending"
+  />
+
+  <view class="stats">
+    <view class="stats__item">
+      <view class="stats__num">{{totalCount}}</view>
+      <view class="stats__label">药品总数</view>
+    </view>
+    <view class="stats__item">
+      <view class="stats__num stats__num--warn">{{lowCount}}</view>
+      <view class="stats__label">库存不足</view>
+    </view>
+    <view class="stats__item">
+      <view class="stats__num">{{expiringCount}}</view>
+      <view class="stats__label">30天内到期</view>
+    </view>
+  </view>
+
+  <view
+    class="card"
+    wx:for="{{medicines}}"
+    wx:key="id"
+    data-id="{{item.id}}"
+    bindtap="goEdit"
+    hover-class="card--hover"
+  >
+    <view class="med">
+      <image wx:if="{{item.photo}}" class="med__img" src="data:image/jpeg;base64,{{item.photo}}" mode="aspectFill" />
+      <view wx:else class="med__icon">💊</view>
+      <view class="med__body">
+        <view class="med__name">
+          <text class="med__name-text">{{item.name}}</text>
+          <view class="med__tag med__tag--low" wx:if="{{item.needsSetup}}">待补全</view>
+          <view class="med__tag med__tag--{{item.tagKind}}" wx:if="{{item.tagText}}">{{item.tagText}}</view>
+        </view>
+        <view class="med__spec">{{item.specLine}}</view>
+        <!-- 给谁吃：一个人「给 张阿姨 吃」，多人「给 张阿姨、李叔 吃」。
+             没有人吃（eaters 为空）不是报错，是这药还没分配 —— 用弱化小字，别做成红字告警。 -->
+        <view wx:if="{{!item.unassigned}}" class="med__eaters">给 {{item.eaterText}} 吃</view>
+        <view wx:else class="med__eaters med__eaters--empty">还没分配给家人</view>
+        <view class="stock-bar">
+          <view class="stock-bar__fill {{item.tight ? 'stock-bar__fill--low' : ''}}" style="width: {{item.ratio}}%"></view>
+        </view>
+        <view class="stock-num">
+          <text class="stock-num__strong {{item.tight ? 'stock-num__strong--low' : ''}}">{{item.stockText}}</text>
+          <block wx:if="{{item.managed}}">
+            <text wx:if="{{item.thresholdText}}"> · 低于 {{item.thresholdText}} 会提醒</text>
+            <text wx:if="{{item.daysText}}"> · 约剩 {{item.daysText}}</text>
+          </block>
+          <text wx:else> · 填了余量才能估算还能吃几天</text>
+        </view>
+        <!-- 药品详情入口：整张卡片点进来也是同一个表单，这里只是把它显式写出来。
+             原先这里是「盘点余量›」，与卡片点击撞在同一个表单上、含义却不同，
+             容易让人以为点卡片和点这行去的地方不一样；而余量与有效期现已由
+             「库存管理」页统一管（见 goInventoryPage），这里回到药品详情更贴切。
+             这行**不绑事件**：点它自然冒泡到卡片的 bindtap="goEdit" 进详情。
+             之前错写成 catchtap="noop"，noop 会拦住冒泡，导致点这行文字没反应
+             （用户以为卡了）——noop 只该用在「加减号」那种要拦冒泡的容器上。 -->
+        <view
+          class="med__foot"
+          data-id="{{item.id}}"
+        >药品详情 ›</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 未登录（2026-10-20 审核整改）：页面照常显示，只是这一栏的内容要登录才有。
+       不是拦截、不是弹窗 —— 用户点按钮才进登录页，而那一页可以返回。 -->
+  <!-- 没有档案时的提示条：药箱照常展示（药是家庭级的，不绑档案）。
+       只有"连药箱都是空的"才退回整页空态（2026-11-03 修）。 -->
+  <view class="card no-elder-tip" wx:if="{{!loading && !netError && !hasElder && medicines.length}}">
+    <view class="no-elder-tip__text">还没有家人档案：这些药先存在药箱里，建档后就能分配给人</view>
+    <view class="no-elder-tip__btn" bindtap="onEmptyAction" hover-class="is-pressed" hover-stay-time="80">去建档</view>
+  </view>
+
+  <empty
+    wx:if="{{!loading && !hasElder && !netError && !medicines.length}}"
+    text="{{guest ? '登录后查看全家的药箱' : '还没有家人档案'}}"
+    tip="{{guest ? '药品和余量跟着账号走，换手机也不会丢' : '建档后可在这里管理全家的药品与余量'}}"
+    action-text="{{guest ? '微信一键登录' : '去建档'}}"
+    bind:action="onEmptyAction"
+  />
+
+  <!-- 药箱空了：家庭口径，不再说「还没有家人的药」 -->
+  <empty
+    wx:elif="{{!loading && !medicines.length && !netError}}"
+    text="药箱还是空的"
+    tip="点下方「＋ 添加药品」录入第一种药"
+  />
+
+  <!-- 主入口：添加药品（原「＋ 扫码添加药品」的位置）。
+       扫码功能已删除：本地没有条码库，扫出来也只能如实说「没这个条码的资料」，
+       给不了实际价值，却让子女端以为有条更快的路。 -->
+  <view class="add-btn" bindtap="goAdd" hover-class="is-sunken" hover-stay-time="80">＋ 添加药品</view>
+</view>

@@ -1,0 +1,104 @@
+<!-- pages/consent/privacy —— 隐私与授权（单独同意 / 逐项授权 / 撤回 / 一键删除） -->
+<view class="page">
+  <!-- 读不到 ≠ 授权全丢了：失败亮横幅 + 重试（t1 F10） -->
+  <notice-banner
+    wx:if="{{netError}}"
+    content="网络不太好，没读到授权状态"
+    level="warn"
+    action-text="再试一次"
+    bind:action="onRetryNet"
+  />
+
+  <!-- 未登录（游客）态：本页也是登录页里《用户服务协议》《隐私政策》的落地页，
+       未登录必须能读正文（审核要求），但逐项同意/撤回要绑定账号，先引导登录。 -->
+  <notice-banner
+    wx:if="{{guest}}"
+    content="现在还没登录：下面是完整的说明。登录后可以逐项同意或撤回，并查看你自己的授权记录。"
+    level="info"
+    action-text="去登录"
+    bind:action="goLogin"
+  />
+
+  <view class="head">
+    <view class="head__title">{{title}}</view>
+    <view class="head__meta" wx:if="{{version}}">版本 {{version}}<text wx:if="{{effectiveAt}}"> · 生效于 {{effectiveAt}}</text></view>
+  </view>
+
+  <view class="intro" wx:if="{{intro}}">{{intro}}</view>
+
+  <!-- 五项授权：各自独立、默认不勾选、各自有「为什么需要 + 拒绝会怎样」 -->
+  <view class="card" wx:for="{{items}}" wx:key="key">
+    <view class="auth__head">
+      <view class="auth__name">{{item.name}}</view>
+      <view class="auth__state {{item.granted ? 'auth__state--on' : ''}}">{{item.stateText}}</view>
+    </view>
+
+    <view class="auth__block">
+      <view class="auth__label">为什么需要</view>
+      <view class="auth__text">{{item.purpose}}</view>
+    </view>
+
+    <view class="auth__block" wx:if="{{!item.granted}}">
+      <view class="auth__label">不同意会怎样</view>
+      <view class="auth__text">{{item.decline}}</view>
+    </view>
+
+    <view class="auth__actions" wx:if="{{!guest}}">
+      <view
+        class="auth__btn auth__btn--ghost {{busyKey === item.key ? 'auth__btn--busy' : ''}}"
+        wx:if="{{!item.granted}}"
+        data-key="{{item.key}}"
+        bindtap="onGrant"
+      >同意这项</view>
+      <view
+        class="auth__btn auth__btn--plain {{busyKey === item.key ? 'auth__btn--busy' : ''}}"
+        wx:else
+        data-key="{{item.key}}"
+        bindtap="onRevoke"
+      >撤回这项</view>
+    </view>
+  </view>
+
+  <!-- 一键删除：入口在隐私与授权页内（F-F08）。
+       游客不显示：删除是按账号归属执行的，未登录连"删谁的"都无从确定，先让他去登录。 -->
+  <view class="card card--danger" wx:if="{{!guest}}">
+    <view class="danger__title">删除我的全部数据</view>
+    <view class="danger__text">删除后无法恢复，家人侧也将看不到这些记录。</view>
+    <view class="danger__text" wx:if="{{retention}}">{{retention}}</view>
+    <view class="danger__btn" wx:if="{{!receipt}}" bindtap="onOpenErase">删除我的全部数据</view>
+  </view>
+
+  <!-- 删除完成回执（站内回执，不发短信） -->
+  <view class="card card--receipt" wx:if="{{receipt}}">
+    <view class="receipt__title">删除完成回执</view>
+    <view class="receipt__body">{{receipt.content}}</view>
+    <view class="receipt__meta">回执编号 {{receipt.id}}</view>
+    <view class="receipt__meta">保留内容：{{receipt.retained}}</view>
+    <view class="big-btn big-btn--primary" bindtap="onBackHome">返回首页</view>
+  </view>
+
+  <!-- 二次确认：必须输入「删除」二字 -->
+  <view class="mask" wx:if="{{openErase}}">
+    <view class="confirm">
+      <view class="confirm__title">确认删除全部数据？</view>
+      <view class="confirm__body">删除后无法恢复，家人侧也将看不到这些记录。</view>
+      <view class="confirm__body">{{retention}}</view>
+      <view class="confirm__cascade" wx:if="{{cascade.length}}">
+        将被删除：<text wx:for="{{cascade}}" wx:key="*this">{{item}}{{index === cascade.length - 1 ? '' : '、'}}</text>
+      </view>
+      <view class="confirm__hint">请输入「删除」两个字确认：</view>
+      <input
+        class="confirm__input"
+        value="{{eraseWord}}"
+        bindinput="onEraseInput"
+        placeholder="删除"
+        placeholder-class="input-placeholder"
+        confirm-type="done"
+      />
+      <view class="confirm__actions">
+        <view class="cbtn cbtn--ghost" bindtap="onCloseErase">再想想</view>
+        <view class="cbtn cbtn--danger {{erasing ? 'cbtn--busy' : ''}}" bindtap="onEraseConfirm">确认删除</view>
+      </view>
+    </view>
+  </view>
+</view>

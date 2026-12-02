@@ -1,0 +1,248 @@
+/* pages/mine/mine.wxss —— 设计语言：卡片圆角 40rpx、主色走 token、正文 ≥28rpx */
+
+.hero {
+  display: flex;
+  align-items: center;
+  padding: var(--gap-lg);
+  border-radius: var(--radius-lg);
+  background: var(--gradient-primary);
+  box-shadow: var(--shadow-card);
+}
+
+/* 头像外层：尺寸与圆形只在这里声明。
+   <view> 没有 <button> 那套框架默认样式（display:block + width:100%），
+   所以圆形成败不依赖能否压住 button 样式——这正是用户实测「头像变椭圆」的根治点。 */
+.hero__avatar {
+  flex: none;
+  flex-shrink: 0;
+  flex-grow: 0;
+  box-sizing: border-box;
+  width: 116rpx;
+  height: 116rpx;
+  min-width: 116rpx;
+  min-height: 116rpx;
+  max-width: 116rpx;
+  max-height: 116rpx;
+  overflow: hidden;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.28);
+}
+
+/* 内层 button：铺满外层即可，自身尺寸/圆角一律不管（交给父级裁切）。
+   min-width/min-height 必须写 0：flex 子项默认 min-width:auto，
+   内容（文字「已」或图片）过宽时会反过来把父级撑大。 */
+.hero__avatar-btn {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-width: 100%;
+  max-height: 100%;
+  flex-shrink: 0;
+  overflow: hidden;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 50%;
+  line-height: 1;
+  font-size: 32rpx;
+  background-color: rgba(255, 255, 255, 0.28);
+}
+/* button 自带的那圈伪元素边框（小程序默认样式）也要去掉，否则会有一道细边 */
+.hero__avatar-btn::after {
+  border: none;
+}
+
+.hero__avatar-img {
+  /* 与 .hero__avatar-text 同理：锁死宽高并禁止 flex 收缩，
+     换头像后也必须保持正圆（用户实测变形真因就是子元素撑开父容器）。 */
+  flex-shrink: 0;
+  width: 116rpx;
+  height: 116rpx;
+  max-width: 116rpx;
+  max-height: 116rpx;
+}
+
+.hero__avatar-text {
+  color: #ffffff;
+  font-size: 40rpx;
+  font-weight: 700;
+  /* ⚠️ 不能用 display:block：<text> 变成块级后会在 flex 父容器里按内容撑开，
+     把头像 button 顶成横向椭圆（用户实测两轮都没修掉的真正原因）。
+     改为 flex 子项并锁死宽高，与父级 .hero__avatar 的116rpx 严格一致。 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 116rpx;
+  height: 116rpx;
+  line-height: 1;
+  overflow: hidden;
+}
+
+.hero__body {
+  flex: 1;
+  /* 不写 min-width:0 时，flex 子项的自动最小尺寸会顶着昵称输入框，
+     把「已登录 · 子女端」挤成竖排单字（用户反馈）。 */
+  min-width: 0;
+  margin-left: var(--gap-md);
+  color: #ffffff;
+  overflow: hidden;
+}
+
+.hero__name {
+  font-size: 40rpx;
+  font-weight: 700;
+  /* 2026-10-14：昵称改用官方 nickname 输入框，补上 input 的盒模型。
+     ⚠️ color 必须是白色：hero 背景是深绿渐变，用深色字会看不见。 */
+  display: block;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  color: #ffffff;
+  background: transparent;
+  border: none;
+  line-height: 1.3;
+  min-height: 56rpx;
+  /* 昵称过长时省略而不是换行，避免把下面那行也顶下去 */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hero__meta {
+  margin-top: 6rpx;
+  font-size: var(--size-text-md);
+  opacity: 0.88;
+  /* 原word-break: break-all 会让中文逐字断行——空间一窄就变成「已/登/录/·」竖排一条。
+     元信息只需在词边界换行（normal），配合父级 overflow:hidden 截断即可。 */
+  word-break: normal;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* hero__switch 已移除（切换身份改用下方「当前身份」的胶囊）。
+   若将来要恢复 hero 内切换，注意它的长文案会把昵称栏挤成竖排，
+   必须同时给 .hero__body 留出 min-width 或改用图标。 */
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.chip-row .chip {
+  margin: 0 var(--gap-sm) 0 0;
+}
+
+.actions {
+  margin: var(--gap-lg) 0;
+}
+
+.menu {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  padding: var(--gap-sm) 0;
+  border-bottom: 1rpx solid var(--color-border);
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+.menu--last {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+/* ⚠️ 2026-10-15 修「加入家庭」被挤成竖排单字（用户实测截图）：
+   原先 .menu__label 是 flex:1，而 flex 子项的 min-width 是 auto ——
+   右侧 value 文案一长（「输入家人给的配对码，就能看到老人档案」），两边都缩不下去，
+   于是标签被压成每行一个字。正确做法：标签按内容定宽且不换行，让 value 去占剩余空间并省略。 */
+.menu__label {
+  flex: none;
+  /* 标签与右侧说明之间留一道最小间距：两者都是 32rpx 的字，
+     中间没有空白时「生成邀请码给家人一个 10 分钟有效的…」会连成一整句，读起来像一句话而不是两项。 */
+  margin-right: 16rpx;
+  white-space: nowrap;
+  font-size: 32rpx;
+  color: var(--color-text);
+}
+
+.menu__value {
+  flex: 1;
+  min-width: 0;
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-right: 8rpx;
+  font-size: var(--size-text-md);
+  color: var(--color-text-muted);
+}
+
+.menu__arrow {
+  font-size: 40rpx;
+  line-height: 44rpx;
+  color: var(--color-text-muted);
+}
+
+.footer {
+  padding: var(--gap-lg) 0;
+  text-align: center;
+  font-size: var(--size-text-md);
+  color: var(--color-text-secondary);
+}
+
+/* T7 常驻免责话术：≥32rpx、不允许折叠 */
+.compliance-note {
+  margin: var(--gap-md) 0 0;
+  font-size: var(--size-text-md);
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+
+/* 个人信息面板（用户建议的明确入口）：头像预览 + 换头像大按钮 + 昵称。
+   换头像只能靠 open-type 的按钮触发，所以按钮必须显眼、写着「更换头像」。 */
+
+/* 测试工具（隐藏入口）：小而克制，不打扰正常界面 */
+.dev-tip {
+  margin-top: 12rpx;
+  font-size: var(--size-text-sm);
+  color: var(--color-text-muted);
+  line-height: 1.6;
+}
+.dev-btns {
+  display: flex;
+  gap: 20rpx;
+  margin-top: 20rpx;
+}
+.dev-btn {
+  flex: 1;
+  min-height: var(--touch-min);
+  line-height: var(--touch-min);
+  text-align: center;
+  border-radius: 16rpx;
+  font-weight: 700;
+  font-size: var(--size-text-md);
+}
+.dev-btn--primary {
+  background-color: var(--color-primary);
+  color: #ffffff;
+}
+.dev-btn--ghost {
+  border: 2rpx solid var(--color-border, #D8E6DE);
+  color: var(--color-text-secondary);
+}
+
+/* 「消息通知」右侧的未读条数（有数字才出现，点进去会定位到第一条未读） */
+.menu__badge {
+  margin-right: 12rpx;
+  padding: 4rpx 16rpx;
+  border-radius: 999rpx;
+  background-color: var(--color-danger);
+  color: #ffffff;
+  font-size: var(--size-text-sm);
+  font-weight: 700;
+}

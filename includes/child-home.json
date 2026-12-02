@@ -1,0 +1,7 @@
+{
+  "usingComponents": {
+    "empty": "/components/empty/empty",
+    "big-button": "/components/big-button/big-button",
+    "notice-banner": "/components/notice-banner/notice-banner"
+  }
+}

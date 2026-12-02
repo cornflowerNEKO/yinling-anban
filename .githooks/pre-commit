@@ -1,0 +1,26 @@
+#!/bin/sh
+# 提交前自检：结构一致性 + 数据层冒烟
+# 安装：git config core.hooksPath .githooks
+set -e
+
+echo "[pre-commit] node tools/smoke-test.js"
+node tools/smoke-test.js
+
+echo "[pre-commit] node tools/page-smoke.js"
+node tools/page-smoke.js
+
+echo "[pre-commit] node tools/metrics-recompute.js"
+node tools/metrics-recompute.js
+
+PY=""
+for c in python python3 py; do
+  if command -v "$c" >/dev/null 2>&1; then PY="$c"; break; fi
+done
+if [ -z "$PY" ] && [ -x "/d/python/python.exe" ]; then PY="D:/python/python.exe"; fi
+
+if [ -n "$PY" ]; then
+  echo "[pre-commit] $PY tools/check-structure.py"
+  "$PY" tools/check-structure.py
+else
+  echo "[pre-commit] 未找到 python，跳过结构自检"
+fi

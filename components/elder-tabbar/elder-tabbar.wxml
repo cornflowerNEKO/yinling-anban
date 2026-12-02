@@ -1,0 +1,16 @@
+<!-- components/elder-tabbar —— 老人端三栏底栏（用药 / 识别 / 语音）
+     SOS 栏已于 2026-10-20 下线（原实现只有模拟动画、不会真拨号，见 elder-tabbar.js 的说明）。 -->
+<view class="etab">
+  <view
+    class="etab__item {{item.key === active ? 'etab__item--on' : ''}}"
+    wx:for="{{tabs}}"
+    wx:key="key"
+    data-key="{{item.key}}"
+    bindtap="onTap"
+    hover-class="is-pressed"
+    hover-stay-time="80"
+  >
+    <view class="etab__icon">{{item.icon}}</view>
+    <view class="etab__text">{{item.text}}</view>
+  </view>
+</view>

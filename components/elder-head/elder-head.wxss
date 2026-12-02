@@ -1,0 +1,44 @@
+/* components/elder-head —— 老人端页头（设计《完整原型》:29-35,162-166）
+   端切换胶囊：热区 ≥88rpx、白字压 --gradient-primary（#17694F 6.62:1 / #1E7A5F 5.24:1 ✓）。 */
+.ehead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--gap-md);
+}
+
+.ehead__app {
+  font-size: var(--size-text-md);
+  color: var(--color-text-muted);
+  letter-spacing: 2rpx;
+}
+
+.ehead__switch {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  padding: 0 28rpx;
+  border-radius: var(--radius-pill);
+  background-image: var(--gradient-primary);
+  color: #ffffff;
+  box-shadow: var(--shadow-card);
+  transition: transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+}
+
+.ehead__avatar {
+  margin-right: 10rpx;
+  font-size: 36rpx;
+  line-height: 1;
+}
+
+.ehead__text {
+  font-size: var(--size-text-md);
+  font-weight: 700;
+  letter-spacing: 2rpx;
+}
+
+.ehead__arrows {
+  margin-left: 8rpx;
+  font-size: var(--size-text-md);
+  opacity: 0.85;
+}

@@ -1,0 +1,45 @@
+<!-- pages/elder/mine —— 老人端「我的」（2026-10-31）：大字、少项、每项都能点 -->
+<view class="page">
+  <!-- 大字提示条（utils/tip）：老人端不用 wx.showToast，提示必须留在页面上能读完 -->
+  <notice-banner wx:if="{{tip.show}}" content="{{tip.text}}" level="{{tip.level}}" />
+  <!-- 我是谁：老人先要能确认"这是我家" -->
+  <view class="hero">
+    <view class="hero__name">{{loadFailed ? '没读到您的信息' : (elder ? elder.name : '还没有加入家庭')}}</view>
+    <view class="hero__sub" wx:if="{{elder && elder.relation}}">家里人把我加进来的：{{elder.relation}}</view>
+    <!-- 网络失败：说清是"没读到"，并给重试；绝不说成"还没有加入家庭" -->
+    <view class="hero__sub" wx:if="{{!loading && loadFailed}}">网络不太好，稍等一下再试</view>
+    <view class="hero__join" wx:if="{{!loading && loadFailed}}" bindtap="onRetryLoad" hover-class="is-pressed" hover-stay-time="80">再试一次</view>
+    <view class="hero__sub" wx:if="{{!loading && !loadFailed && !elder}}">请家里人在「子女端」建好档案，再把您加进来</view>
+    <view class="hero__join" wx:if="{{!loading && !loadFailed && !elder}}" bindtap="goJoin" hover-class="is-pressed" hover-stay-time="80">输入家人给的 6 位配对码</view>
+  </view>
+
+  <!-- 家人电话：一键拨（号码来自档案里的「紧急联系人」） -->
+  <view class="card">
+    <view class="card__title">家人的电话</view>
+    <view class="contact" wx:for="{{contacts}}" wx:key="phone">
+      <view class="contact__name">{{item.name}}</view>
+      <view class="contact__call" data-phone="{{item.phone}}" data-name="{{item.name}}" bindtap="onCallContact" hover-class="is-sunken" hover-stay-time="80">打给他</view>
+    </view>
+    <view class="empty" wx:if="{{contactLoaded && !contacts.length && !loadFailed}}">还没有家人的电话，请家里人在「档案」里填一个。</view>
+    <view class="empty" wx:if="{{contactLoaded && !contacts.length && loadFailed}}">这回没读到电话，点上面的「再试一次」。</view>
+  </view>
+
+  <!-- 其他：隐私、切换端、退出 -->
+  <view class="card">
+    <view class="card__title">其他</view>
+    <view class="row" bindtap="goPrivacy" hover-class="is-pressed" hover-stay-time="80">
+      <view class="row__label">隐私与授权</view>
+      <view class="row__arrow">›</view>
+    </view>
+    <view class="row" bindtap="onSwitchChild" hover-class="is-pressed" hover-stay-time="80">
+      <view class="row__label">回到子女端</view>
+      <view class="row__arrow">›</view>
+    </view>
+    <view class="row row--danger" bindtap="onLogout" hover-class="is-pressed" hover-stay-time="80">
+      <view class="row__label">退出登录</view>
+      <view class="row__arrow">›</view>
+    </view>
+  </view>
+
+  <elder-tabbar active="mine" />
+</view>

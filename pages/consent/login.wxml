@@ -1,0 +1,51 @@
+<!-- pages/consent/login —— 登录页（极简版 · 2026-10-20 审核驳回后调整）
+     正文只留 6 个元素：软件图标 / 软件名称 / slogan / 微信一键登录 / 协议勾选 / 先不登录。
+     移除：手机号通道（短信未开通，走不通）、底部角色说明、登录后的头像说明层。
+
+     两处关键变化（对着审核驳回意见改的）：
+       ① 本页**不再是小程序的第一屏**。app.js 不再 reLaunch 到这里，用户打开小程序
+          直接落在首页、可以浏览；只有他自己点「微信一键登录」或点某个功能时才进来。
+       ② 底部有「先不登录，随便看看」：官方整改建议第 3 条要求"自主登录时必须提供
+          取消/拒绝的返回选项"。系统返回箭头也在（本页用 navigateTo 打开），
+          但一个看得见的文字按钮对老人更明确 —— 不指望他知道左上角那个箭头。
+     登录后回到**来时的页面**（navigateBack），不再强制 switchTab 到首页。 -->
+<view class="page login-page">
+  <notice-banner wx:if="{{errorText}}" content="{{errorText}}" level="warn" />
+
+  <view class="login-stage">
+    <image class="login-icon" src="/assets/app-icon.png" mode="aspectFit" aria-label="银龄安伴" />
+    <view class="login-name">银龄安伴</view>
+    <view class="login-slogan">银龄有伴 · 用药无忧</view>
+  </view>
+
+  <view class="login-foot">
+    <button
+      class="btn btn--block login-cta"
+      disabled="{{logging}}"
+      bindtap="onWxLogin"
+      hover-class="is-sunken"
+      hover-stay-time="80"
+    >微信一键登录</button>
+
+    <!-- 协议放在主按钮**下方**：主流 App 的顺序都是"按钮是唯一焦点，协议是它脚下一行小字"，
+         好处是主视觉不被勾选框打断。
+         整行 88rpx 都是热区，44rpx 的小方框只负责"看起来是个勾选框"。
+         默认不勾：预勾选在法律上不构成"用户同意"，必须由用户自己动一下。
+         字号降到 28rpx 是为了让这句 22 字的话**不折行** —— 折成两行会读成断掉的标题；
+         这是全页唯一的次级说明文字，不是正文，不占适老化 32rpx 的指标。
+         《协议》链接用 nowrap 保证书名号不被掰开，用 catchtap 保证点链接不误触勾选。 -->
+    <view
+      class="consent {{nudge ? 'consent--nudge' : ''}}"
+      bindtap="onToggleConsent"
+      aria-role="checkbox"
+      aria-checked="{{agreed}}"
+    >
+      <view class="consent__box {{agreed ? 'consent__box--on' : ''}}"></view>
+      <view class="consent__text">我已阅读并同意<text class="consent__link" catchtap="goPrivacy">《用户服务协议》</text><text class="consent__link" catchtap="goPrivacy">《隐私政策》</text></view>
+    </view>
+
+    <!-- 明确的"拒绝"出口（官方整改建议第 3 条）。它不是灰字小链接那种摆设：
+         88rpx 热区 + 32rpx 字，和协议行同一档视觉重量，点一下就回到来时的页面。 -->
+    <view class="login-skip" bindtap="onSkip" aria-role="button" aria-label="先不登录，随便看看" hover-class="is-pressed" hover-stay-time="80">先不登录，随便看看</view>
+  </view>
+</view>

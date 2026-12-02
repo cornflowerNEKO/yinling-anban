@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "通知设置",
+  "usingComponents": {
+    "notice-banner": "/components/notice-banner/notice-banner"
+  }
+}

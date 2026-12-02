@@ -1,0 +1,192 @@
+<!-- pages/elder/ask —— 语音问答（设计《完整原型》page-3 语音屏）：
+     页头（应用名 + 端切换）→ 识别结果 → 大话筒（按住说话）→ 常用指令四宫格 -->
+<view class="page">
+  <!-- 没问上（网络/服务问题）：必须说出来并留在页面上，否则老人以为「点了没用」 -->
+  <notice-banner
+    wx:if="{{askFailed}}"
+    content="{{failText || '这回没问上，等会儿再问一次'}}"
+    level="warn"
+    action-text="再试一次"
+    bind:action="onRetryAsk"
+  />
+
+  <!-- 授权已撤回（40301）：重试不是出路，直接给去重新同意的路（t1 F9） -->
+  <notice-banner
+    wx:if="{{authRevoked}}"
+    content="{{authText}}"
+    level="danger"
+    action-text="去隐私与授权"
+    bind:action="onGoPrivacy"
+  />
+
+  <!-- 大字提示（麦克风未授权 / 没听清 / 没听懂等） -->
+  <notice-banner wx:if="{{tip.show}}" content="{{tip.text}}" level="{{tip.level}}" />
+
+  <elder-head />
+
+  <!-- 识别结果：只有语音提问才有转写文本。方言/普通话的选择在「识别」页（设计稿 page-2） -->
+  <view class="card" wx:if="{{answer && answer.transcript}}">
+    <view class="result__label">识别结果</view>
+    <view class="result__text">{{answer.transcript}}</view>
+    <view class="result__src">{{dialect === 'dialect' ? '方言' : '普通话'}} · 已识别成功</view>
+  </view>
+
+  <!-- 没有可用档案：如实说（t5 F-R1），并给两条下一步
+       （2026-10-26：文案统一成"还没有加入家庭"，与今日用药页一致） -->
+  <!-- ① 未登录：连身份都没有，谈不上"加入家庭"（2026-10-28 分开） -->
+  <empty
+    wx:if="{{noElder && needLogin}}"
+    text="还没有登录"
+    tip="用微信登录后，家里人才能把您加进来；语音问药也要先有身份"
+    action-text="微信登录"
+    bind:action="onLogin"
+  ></empty>
+
+  <!-- ② 已登录但没有家人档案：需要家里人建好档案并把您加进来 -->
+  <empty
+    wx:if="{{noElder && !needLogin}}"
+    text="还没有加入家庭"
+    tip="请家里人在「子女端」建好档案后把您加进来；也可以输入家人给的 6 位配对码"
+    action-text="输入配对码"
+    bind:action="onJoinFamily"
+  ></empty>
+  <view
+    class="join-retry"
+    wx:if="{{noElder && !needLogin}}"
+    bindtap="onRetryElder"
+  >家里人刚把我加进来？点这里刷新</view>
+
+  <!-- 大语音按钮：按住说话，松手自动识别 -->
+  <view class="card center">
+    <view class="mic-wrap">
+      <!-- 录音中：红圈加速跳动 + 秒数走动；平时圈是静止的（动 = 正在录音，别混用） -->
+      <view class="mic-ring {{recording ? 'mic-ring--live' : 'mic-ring--idle'}}"></view>
+      <view
+        class="mic-btn {{recording ? 'mic-btn--recording' : (pressFeedback ? 'mic-btn--pressed' : '')}} {{voiceBlocked && !recording ? 'mic-btn--blocked' : ''}}"
+        bindtouchstart="onVoiceHold"
+        bindtouchend="onVoiceRelease"
+        bindtouchcancel="onVoiceRelease"
+      >🎤</view>
+    </view>
+    <view class="mic-hint {{recording ? 'mic-hint--rec' : ''}}">{{recording ? '正在听您说… ' + recSeconds + ' 秒' : (voiceBlocked ? '语音暂时不可用' : '按住说话')}}</view>
+    <view class="mic-sub">{{recording ? '说完松手，自动识别' : (voiceBlocked ? '点下面的问题，或在下面打字问' : '松手自动识别')}}</view>
+    <!-- 进页面就在解析档案：把"在准备"说出来，别让人以为卡住 -->
+    <view class="prep-hint" wx:if="{{preparing}}">正在准备…第一次会慢一点</view>
+    <!-- 说清"用语音需要什么条件"，别让人猜（登录≥建档两层） -->
+    <view class="mic-need" wx:if="{{noElder}}">{{needLogin ? '语音问药需要先登录' : '语音问药需要家里人先建好档案并把您加进来'}}</view>
+    <!-- 麦克风未授权时的降级说明（F-F02） -->
+    <view class="mic-off" wx:if="{{!micGranted}}">语音已关闭：点下面的问题也能问</view>
+    <!-- 语音识别没接入时**提前**说清楚（不是等问完才发现答非所问） -->
+    <view class="mic-asr" wx:if="{{asrReady === false}}">语音识别还没接入：现在听不出您说的话，点下面的问题或打字问更快</view>
+    <!-- 松手后到出答案之间：明确说"正在识别"，别让人以为没成功（2026-10-28） -->
+    <view class="asr-busy" wx:if="{{asrBusy}}">
+      <view class="asr-busy__dot"></view>
+      <text>{{asrBusyText}}</text>
+    </view>
+    <!-- 录到了什么，自己听一遍最清楚（2026-10-28） -->
+    <view class="mic-play" wx:if="{{lastAudio && !recording}}" bindtap="onPlayLastAudio" hover-class="is-pressed" hover-stay-time="80">
+      ▶ 听一遍我刚才说的（{{lastAudio.seconds}} 秒）
+    </view>
+  </view>
+
+  <!-- 回答卡片：放在**话筒按钮下面、打字框上面**（用户指定的位置）。
+       原先它排在页面最底，问完一句要往下滚很久才看得到回答。
+       放在这里是因为话筒与打字是本页仅有的两条提问入口，回答紧跟在它们后面——
+       刚问完，视线不用怎么动就落在答案上；再往下的「常用指令」是提问入口，
+       不必压在答案与提问之间。T2 顶部横条 + 三段模板 + 播报入口；下方 T6 页脚常驻。 -->
+  <block wx:if="{{answer}}">
+    <view class="answer-card {{answer.fromAI ? 'answer-card--ai' : ''}}">
+      <view class="t2">AI 生成，仅供参考，不构成医疗建议</view>
+      <!-- AI 回答：大字「AI」徽章 + 来源说明；这是唯一保留的标识（合规 + 防误导） -->
+      <view class="ai-head" wx:if="{{answer.fromAI}}">
+        <view class="ai-badge">AI</view>
+        <view class="ai-text">AI 生成 · 不是家人录入的档案</view>
+      </view>
+      <view class="transcript" wx:if="{{answer.transcript && !answer.demo}}">您说：{{answer.transcript}}</view>
+      <!-- 语音回答标明「谁听懂的」：微信插件 / 云端识别 / 演示。演示时上方已有红字说明 -->
+      <view class="asr-from" wx:if="{{answer.voice && !answer.demo}}">{{answer.fromPlugin ? '这句是微信语音识别听出来的' : '这句是云端语音识别听出来的'}}</view>
+      <!-- 后端走兜底路径时的说明（如没配ASR 的演示转写）：
+           必须摆在回答前面，让人先知道这句答案不是真听懂他说话得来的 -->
+      <view class="answer-notice {{answer.demo ? 'answer-notice--warn' : ''}}" wx:if="{{answer.notice}}">{{answer.notice}}</view>
+      <view class="answer-body">{{answer.answer}}</view>
+      <view class="answer-disclaimer" wx:if="{{answer.disclaimer}}">{{answer.disclaimer}}</view>
+      <!-- 听一遍：后台开关关掉时整条不出现（speechMode === 'off'）；
+           开关开着但服务端没配语音合成时，仍是"文字稿"形态——按钮文案与面板说明必须一致（t1 F17） -->
+      <view class="listen-btn" wx:if="{{speechMode !== 'off'}}" bindtap="onListen" hover-class="is-sunken" hover-stay-time="80">{{speaking ? '再点一下停止' : (listening ? '再点一下收起' : '点一下听一遍')}}</view>
+    </view>
+
+    <!-- 播报面板：真播报时相当于"字幕"（正在念给您听）；基础版如实说明是文字稿，
+         不承诺"已经念给您听"——对老人不能说说假话 -->
+    <view class="listen-panel" wx:if="{{speaking || listening}}">
+      <view class="t5">以下内容由 AI 生成，仅供参考</view>
+      <view class="listen-body">{{listenText}}</view>
+      <view class="listen-note" wx:if="{{speechMode === 'tts'}}">{{speaking ? '正在念给您听…' : '想再听，点上面的「听一遍」'}}</view>
+      <view class="listen-note" wx:else>当前为基础版：以上是给家人念给您听的文字稿，还没有自动语音播报。</view>
+    </view>
+
+    <!-- T6 页脚按来源切换：AI 回答明说「AI 生成」，档案回答才是「家人录入」 -->
+    <view class="t6" wx:if="{{answer.fromAI}}">以上内容由 AI 生成，仅供参考，不能代替医生判断；如果和医生说的不一样，请以医生说的为准。</view>
+    <view class="t6" wx:else>以上内容来自您家里录入的档案，不能代替医生判断；如果和医生说的不一样，请以医生说的为准。</view>
+  </block>
+
+  <!-- 打字提问（用户要求新增）：默认收起，点一下才展开。
+     位置在「话筒 → 回答」之下、「常用指令」之上——回答出来就在它上面，
+     不必往下滚才看见答案；老人端主路径（按住说话）也不受它影响。
+     偏离登记（零键盘，2026-10-12 用户拍板）：老人端原为「零键盘」硬原则
+     （设计文档 §4.1 / 工程基线 §209），此处按**用户要求**保留输入框；放宽后的口径是
+     「主路径不依赖键盘」——按住说话 / 点选常用指令都能完成提问，输入框只是可选补充，
+     默认收起、不写 focus（不主动弹键盘）。对应门禁：tools/verify-t5.js 的 V-F12-1a~d。 -->
+  <view class="card">
+    <view class="type-toggle" bindtap="onToggleTyping">
+      <view class="type-toggle__label">{{typing ? '收起打字框' : '⌨ 打字提问'}}</view>
+      <view class="type-toggle__arrow">{{typing ? '▲' : '▼'}}</view>
+    </view>
+
+    <view class="type-box" wx:if="{{typing}}">
+      <input
+        class="type-input"
+        value="{{inputText}}"
+        bindinput="onInput"
+        placeholder="写下想问的话，比如：这个药饭前还是饭后吃？"
+        placeholder-class="type-input__ph"
+        confirm-type="send"
+        bindconfirm="onSend"
+        disabled="{{sending}}"
+      />
+      <view
+        class="type-send {{sending || !inputText ? 'type-send--off' : 'type-send--on'}}"
+        bindtap="onSend"
+      >{{sending ? '问着呢…' : '发送'}}</view>
+      <view class="type-hint">{{dialect === 'dialect' ? '方言' : '普通话'}} · 打出来的字会直接交给 AI 回答</view>
+    </view>
+  </view>
+
+  <!-- 常用指令：四宫格，走「选择式提问」这条既有路径 -->
+  <view class="card">
+    <view class="section-title">常用指令</view>
+    <view class="quick">
+      <view class="quick__btn quick__btn--q1" data-q="帮我给家里人打个电话" bindtap="onQuick" hover-class="is-sunken" hover-stay-time="80">📞 打电话</view>
+      <view class="quick__btn quick__btn--q2" data-q="今天天气怎么样？" bindtap="onQuick" hover-class="is-sunken" hover-stay-time="80">☀️ 查天气</view>
+      <view class="quick__btn quick__btn--q3" data-q="今天这个药吃几次？" bindtap="onQuick">💊 查药</view>
+      <view class="quick__btn quick__btn--q4" bindtap="onRetryAsk">🔁 重说一遍</view>
+    </view>
+
+    <!-- 提问中的反馈：老人点了没反应会连点 -->
+    <view class="asking" wx:if="{{asking}}">正在问，请稍等…</view>
+
+    <view class="sect-sub">还可以这样问</view>
+    <view class="chips">
+      <view class="chips__item" wx:for="{{examples}}" wx:key="*this" data-q="{{item}}" bindtap="onExample">{{item}}</view>
+    </view>
+  </view>
+
+  <!-- 紧急情况固定按钮（F-B02：不追问症状、不做判断） -->
+  <view class="emergency">
+    <view class="emergency__title">紧急情况</view>
+    <!-- 先给家人打（2026-10-29）：号码来自档案里的「紧急联系人」 -->
+    <view class="emergency__btn emergency__btn--family" bindtap="onCallFamily">打给家人{{contacts[0] ? '（' + contacts[0].name + '）' : ''}}</view>
+    <view class="emergency__btn" bindtap="onCall120">现在打 120</view>
+  </view>
+
+  <elder-tabbar active="ask" />
+</view>

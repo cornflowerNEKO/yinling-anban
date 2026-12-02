@@ -1,0 +1,99 @@
+<!-- pages/family/plan —— 设计⑥「用药计划 · 今日确认」（tabBar 页，不画底栏） -->
+<view class="page">
+  <view class="page-head">
+    <view class="page-head__title">今日用药</view>
+    <view class="page-head__manage" bindtap="goManage" hover-class="is-pressed" hover-stay-time="80">计划管理</view>
+  </view>
+
+  <notice-banner
+    wx:if="{{netError}}"
+    content="网络不太好，先看着上次的记录"
+    level="warn"
+    action-text="再试一次"
+    bind:action="onRetryNet"
+  />
+
+  <!-- 确认 / 提醒 的结果反馈（大字提示条，由 utils/tip 管理） -->
+  <notice-banner wx:if="{{tip.show}}" content="{{tip.text}}" level="{{tip.level}}" />
+
+  <!-- 首屏骨架：只在「还在加载且今天还没有任何排药数据」时出现 -->
+  <skeleton wx:if="{{loading && !totalCount}}" variant="plan" />
+
+  <view class="card" wx:if="{{totalCount}}">
+    <view class="progress">
+      <view class="progress__ring" style="{{ringStyle}}">
+        <view class="progress__ring-num">{{ringText}}</view>
+      </view>
+      <view class="progress__txt">
+        <view class="progress__title">今日完成 {{doneCount}} / {{totalCount}}</view>
+        <view class="progress__sub">{{summary}}</view>
+      </view>
+    </view>
+    <view class="progress__bar">
+      <view class="progress__fill" style="width: {{percent}}%"></view>
+    </view>
+  </view>
+
+  <view class="card" wx:for="{{groups}}" wx:for-index="gi" wx:for-item="group" wx:key="time">
+    <view class="slot">
+      <view class="slot__time">
+        <view class="slot__label">{{group.slotText}}</view>
+        <view class="slot__hour">{{group.time}}</view>
+      </view>
+      <view class="slot__meds">
+        <view
+          class="med-item {{item.done ? 'med-item--done' : ''}} {{item.pending ? 'med-item--pending' : ''}}"
+          wx:for="{{group.items}}"
+          wx:for-index="ii"
+          wx:for-item="item"
+          wx:key="planId"
+        >
+          <view class="med-item__cb {{item.done ? 'med-item__cb--done' : ''}}">
+            <text wx:if="{{item.done}}">✓</text>
+          </view>
+          <view class="med-item__info">
+            <view class="med-item__name">{{item.title}}</view>
+            <view class="med-item__status">{{item.statusLine}}</view>
+          </view>
+          <view class="med-item__st" wx:if="{{item.done}}">✓ 已服</view>
+          <!-- 待办条目：设计稿⑥按状态二选一 —— 已提醒的只给「确认」，未提醒的只给「提醒」（t3 F29） -->
+          <view class="med-item__actions" wx:if="{{item.pending}}">
+            <view
+              class="mini-btn {{item.submitting ? 'mini-btn--busy' : ''}}"
+              wx:if="{{item.reminded}}"
+              data-gi="{{gi}}"
+              data-ii="{{ii}}"
+              bindtap="onConfirm"
+              hover-class="is-sunken"
+              hover-stay-time="80"
+            >确认</view>
+            <view
+              class="mini-btn mini-btn--ghost {{item.reminding ? 'mini-btn--busy' : ''}}"
+              wx:else
+              data-gi="{{gi}}"
+              data-ii="{{ii}}"
+              bindtap="onRemind"
+              hover-class="is-sunken"
+              hover-stay-time="80"
+            >提醒</view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 未登录（2026-10-20 审核整改）：同「药品」页，页面照常显示，点按钮才去登录。 -->
+  <empty
+    wx:if="{{!loading && !hasElder && !netError}}"
+    text="{{guest ? '登录后查看今天的用药' : '还没有家人档案'}}"
+    tip="{{guest ? '用药计划跟着账号走，换手机也不会丢' : '建档后可在这里看今天的用药'}}"
+    action-text="{{guest ? '微信一键登录' : '去建档'}}"
+    bind:action="onEmptyAction"
+  />
+
+  <empty
+    wx:elif="{{!loading && !groups.length && !netError}}"
+    text="今天没有要吃的药"
+    tip="点右上角「计划管理」可以调整用药时间"
+  />
+</view>

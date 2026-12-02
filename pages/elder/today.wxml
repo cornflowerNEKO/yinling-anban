@@ -1,0 +1,195 @@
+<!-- pages/elder/today —— 今日用药（设计《完整原型》page-1）：
+     页头（应用名 + 端切换）→ 进度卡 → 一顿一张卡（药名多行 + 一对按钮）→ 只读添加卡 -->
+<view class="page">
+  <!-- 网络异常：说清是网的问题，别让老人以为「今天没有药」 -->
+  <notice-banner
+    wx:if="{{netError}}"
+    content="网络不太好，先看着上次的记录"
+    level="warn"
+    action-text="再试一次"
+    bind:action="onRetryNet"
+  />
+
+  <!-- 家人催办：服务端在今日清单里带出"家人今天点过催办、且老人还没看过"的那一条。
+       点「知道了」= 标为已读（服务端也写），下一次轮询不会再弹。
+       注：这里只用老人看得懂的词，别把子女端的口径搬过来（I16 有静态断言守着）。 -->
+  <notice-banner
+    wx:if="{{reminder}}"
+    content="{{reminder.content}}"
+    level="warn"
+    action-text="知道了"
+    bind:action="onDismissReminder"
+  />
+
+  <!-- 动作结果的大字提示（已吃 / 稍后 / 更正），由 utils/tip 管理 -->
+  <notice-banner wx:if="{{tip.show}}" content="{{tip.text}}" level="{{tip.level}}" />
+
+  <elder-head />
+
+  <view class="head">
+    <view class="head__date">{{dateText}}</view>
+    <view class="head__summary" wx:if="{{summary}}">{{summary}}</view>
+  </view>
+
+  <!-- 首屏骨架：只在「还在加载且一条数据都没有」时出现。
+       had 数据时（下拉刷新 / 15 秒轮询）不亮骨架，否则真卡片会被骨架顶掉一下，像闪屏。 -->
+  <skeleton wx:if="{{loading && !groups.length}}" variant="today" />
+
+  <!-- 进度卡：环形进度 + 大字「今日用药 4 / 6」+「还剩 N 次 · 晚 18:30」 -->
+  <view class="card progress" wx:if="{{progressText}}">
+    <view class="ring" style="{{ringStyle}}">
+      <view class="ring__num">{{ringText}}</view>
+    </view>
+    <view class="progress__txt">
+      <view class="progress__b">{{progressText}}</view>
+      <view class="progress__s">{{progressSub}}</view>
+    </view>
+  </view>
+
+  <!-- 一顿一张卡（设计稿 .ecard）：这一顿的药名全列在卡里，卡下一对按钮一次性记下这一顿 -->
+  <view
+    class="ecard {{group.openCount ? 'ecard--pending' : ''}}"
+    wx:for="{{groups}}"
+    wx:for-index="gi"
+    wx:for-item="group"
+    wx:key="time"
+  >
+    <view class="etop">
+      <view class="ecard__time {{group.openCount ? '' : 'ecard__time--muted'}}">{{group.label}}</view>
+    </view>
+
+    <view class="med-names">
+      <view
+        class="med__name {{item.muted ? 'med__name--muted' : ''}}"
+        wx:for="{{group.nameLines}}"
+        wx:for-item="item"
+        wx:key="key"
+      >
+        <text>{{item.name}}</text><text class="med__dose" wx:if="{{item.dose}}"> {{item.dose}}</text>
+      </view>
+    </view>
+
+    <!-- 待吃 / 稍后 / 漏服：这一顿一套动作（动作表来自 config.ELDER_ACTIONS，老人端不给「跳过」）。
+         全是漏服时不给「待会吃」——漏服已经过了点，再顺延只会把钟点推到过去（工程基线 §4）。 -->
+    <view class="ebtn-row" wx:if="{{group.openCount}}">
+      <view
+        class="act {{group.submitting ? 'act--busy' : ''}}"
+        wx:for="{{actions}}"
+        wx:for-item="action"
+        wx:key="act"
+        wx:if="{{action.act !== 'snooze' || group.canSnooze}}"
+        bindtap="onDoseAction"
+        data-gi="{{gi}}"
+        data-act="{{action.act}}"
+        hover-class="is-sunken"
+        hover-stay-time="80"
+      >{{action.label}}</view>
+    </view>
+
+    <!-- 已经落定的条目：圆圈勾 + 结果 + 记录时间；点一下可以更正（漏服除外，见下） -->
+    <view
+      class="done {{item.check ? '' : 'done--clock'}}"
+      wx:for="{{group.reviseLines}}"
+      wx:for-item="item"
+      wx:key="key"
+      data-gi="{{gi}}"
+      data-ii="{{item.ii}}"
+      bindtap="onRevise"
+      hover-class="is-sunken"
+      hover-stay-time="80"
+    >
+      <view class="done__check">{{item.check ? '✓' : '⏱'}}</view>
+      <view class="done__txt">
+        <view class="done__main">{{item.text}}</view>
+        <view class="done__sub">{{item.sub}}</view>
+      </view>
+    </view>
+
+    <!-- 漏服：不给「已确认」的勾（那是假话），用警示样式说清「这顿没记、可以补记」 -->
+    <view class="done done--warn" wx:for="{{group.noticeLines}}" wx:for-item="item" wx:key="key">
+      <view class="done__check done__check--warn">!</view>
+      <view class="done__txt">
+        <view class="done__main done__main--warn">{{item.text}}</view>
+        <view class="done__sub">{{item.sub}}</view>
+      </view>
+    </view>
+  </view>
+
+  <empty
+    wx:if="{{!loading && !groups.length && !netError && !noElder}}"
+    text="今天没有要吃的药"
+    tip="家里人可以帮您更新用药计划"
+  ></empty>
+
+  <!-- 没有可用档案时，必须分清是哪一种（2026-10-26 用户反馈：
+       老人端以前一律显示「网络不太好」，实际是还没加入家庭）。
+       三种情况各有各的话和各自的下一步，绝不回落到写死的演示档案。 -->
+
+  <!-- ① 档案被家人删除了（服务端 elder.list 的 erased 标记） -->
+  <empty
+    wx:if="{{!loading && noElder && !netError && elderErased}}"
+    text="这份档案已经被家人删除了"
+    tip="请家里人重新建一份，或者把您加进新的档案"
+    action-text="再试一次"
+    bind:action="onRetryElder"
+  ></empty>
+
+  <!-- ② 未登录：连身份都还没有，谈不上家庭 -->
+  <empty
+    wx:if="{{!loading && noElder && !netError && !elderErased && needLogin}}"
+    text="还没有加入家庭"
+    tip="用微信登录后，请家里人把您加进来，这里就会出现该吃的药"
+    action-text="微信登录"
+    bind:action="onLogin"
+  ></empty>
+
+  <!-- ③ 已登录、但还没有家人档案 = 还没加入家庭（老人最常见的到达方式：配对码） -->
+  <empty
+    wx:if="{{!loading && noElder && !netError && !elderErased && !needLogin}}"
+    text="还没有加入家庭"
+    tip="请家里人在「子女端」建好档案后把您加进来；也可以输入家人给的 6 位配对码"
+    action-text="输入配对码"
+    bind:action="onJoinFamily"
+  ></empty>
+  <view
+    class="join-retry"
+    wx:if="{{!loading && noElder && !netError && !elderErased && !needLogin}}"
+    bindtap="onRetryElder"
+  >家里人刚把我加进来？点这里刷新</view>
+
+  <!-- T7 常驻话术：逐字、不折叠、无入口 -->
+  <view class="t7">请按医生说的吃，别自己增减。不舒服就找家人或去医院。</view>
+
+  <elder-tabbar active="today" />
+
+  <!-- 二次确认弹层（第一层是卡片下的一对按钮，这一层防误触） -->
+  <view class="mask" wx:if="{{confirmOpen}}">
+    <view class="confirm">
+      <view class="confirm__check" wx:if="{{pending.act === 'taken'}}">✓</view>
+      <block wx:if="{{reviseMode}}">
+        <view class="confirm__title">要把这一顿改成哪种？</view>
+        <view class="confirm__desc">{{pending.name}}</view>
+        <view class="confirm__actions">
+          <view
+            class="cbtn cbtn--ghost"
+            wx:for="{{reviseOptions}}"
+            wx:key="act"
+            data-act="{{item.act}}"
+            bindtap="onRevisePick"
+            hover-class="is-pressed"
+            hover-stay-time="80"
+          >{{item.label}}</view>
+        </view>
+        <view class="cbtn cbtn--wide" bindtap="onCancelConfirm">不改了</view>
+      </block>
+      <block wx:else>
+        <view class="confirm__title">{{confirm.title}}</view>
+        <view class="confirm__desc">{{confirm.desc}}</view>
+        <view class="confirm__actions">
+          <view class="cbtn cbtn--ghost" bindtap="onCancelConfirm" hover-class="is-pressed" hover-stay-time="80">再想想</view>
+          <view class="cbtn cbtn--primary" bindtap="onConfirmAction" hover-class="is-sunken" hover-stay-time="80">确定</view>
+        </view>
+      </block>
+    </view>
+  </view>
+</view>

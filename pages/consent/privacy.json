@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "隐私与授权",
+  "backgroundColor": "#f5f6f8",
+  "usingComponents": {
+    "notice-banner": "/components/notice-banner/notice-banner"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "我的",
+  "usingComponents": {
+    "elder-tabbar": "/components/elder-tabbar/elder-tabbar",
+    "notice-banner": "/components/notice-banner/notice-banner"
+  }
+}

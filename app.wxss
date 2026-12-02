@@ -1,0 +1,201 @@
+@import "styles/variables.wxss";
+
+page {
+  /* 设计稿口径（t3 F21）：纵向渐变底 老人端 #E4F7EE→#F4FCF8→#F6FBF9；
+     纯色兜底 --color-bg #F2FAF6（与 app.json window.backgroundColor 一致，下拉区不闪白）。
+
+     2026-10-18 视觉层：在纵向渐变之上叠两团极淡的薄荷光斑（左上主光 + 右上反光）。
+     纯背景绘制，不新增节点、不参与布局，老机型也只是一次性绘制；观感从「一片平绿」
+     变成「有光源的纸面」，卡片压上去才有厚度。 */
+  background-color: var(--color-bg);
+  background-image:
+    radial-gradient(120% 55% at 8% -8%, rgba(143, 216, 192, 0.42) 0%, rgba(143, 216, 192, 0) 62%),
+    radial-gradient(90% 42% at 96% 2%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0) 58%),
+    linear-gradient(180deg, #E4F7EE 0%, #F4FCF8 55%, #F6FBF9 100%);
+  background-repeat: no-repeat;
+  color: var(--color-text);
+  /* 适老化硬指标（t3 F30）：正文下限 32rpx，页面默认字号跟着抬到 32rpx */
+  font-size: var(--size-text-md);
+  line-height: 1.6;
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+view,
+text,
+button,
+input,
+textarea,
+scroll-view,
+image {
+  box-sizing: border-box;
+}
+
+.page {
+  min-height: 100vh;
+  padding: var(--gap-lg);
+}
+
+/* 卡片：加一道 1rpx 极细描边 + 分层投影。
+   白卡直接压浅绿底时边缘是"糊"的（阴影过淡则飘、过重则脏），
+   1rpx 描边给出确定的边界，阴影只负责"浮起"的层次。
+   transition 只挂 transform/opacity：hover-class 由框架加类，按住即按压态，零 JS 开销。 */
+.card {
+  margin-bottom: var(--gap-md);
+  padding: var(--gap-lg);
+  border: 1rpx solid var(--color-hairline);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-card);
+  box-shadow: var(--shadow-rest);
+  transition: transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+}
+
+/* ===== 统一按压反馈（所有 hover-class 的目标类） =====
+   为什么统一在这里：小程序 hover-class 由框架在按住时加类、松手移除，不进 JS、不 setData，
+   是成本最低的一档反馈。此前只有药品/档案/库存几页各自写了一个 hover 类，
+   老人端四个页面和首页一个都没有 —— 老人按下去页面毫无变化，就会反复按。
+   两个档位：.is-pressed 用于文字/小按钮（变淡），.is-sunken 用于卡片/宫格（微缩）。
+   只动 transform/opacity，走合成层，不触发重排重绘。 */
+.is-pressed {
+  opacity: 0.82;
+}
+
+.is-sunken {
+  transform: scale(0.975);
+  opacity: 0.92;
+}
+
+/* 卡片按压态：白卡变浅绿底（比缩放在整卡上更"实"）。
+   这条原本只写在 pages/family/medicine.wxss 里，但 pages/family/profile.wxml 的
+   库存卡用的是同一个 hover-class —— 页面级样式不跨页，那张卡按下去一直没有反应。
+   挪到全局，谁用谁有。 */
+.card--hover {
+  background-color: var(--color-fill-soft);
+}
+
+/* 设计稿口径：分组标题 = 左侧小圆点 + 16px 粗体 */
+.section-title {
+  display: flex;
+  align-items: center;
+  margin-bottom: var(--gap-sm);
+  font-size: 32rpx;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.section-title::before {
+  content: "";
+  display: block;
+  width: 12rpx;
+  height: 12rpx;
+  margin-right: 12rpx;
+  border-radius: 50%;
+  background-color: var(--color-primary-vivid);
+}
+
+/* 胶囊标签：老人切换、分类标签。
+   热区硬指标（t3 F30）：原来 height:64rpx < 88rpx，抬到 --touch-min 后
+   「我的」页的身份切换 chip（mine.wxml:26-27 复用本类）也跟着达标。 */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  padding: 0 24rpx;
+  border: 1rpx solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-card);
+  color: var(--color-text-secondary);
+  font-size: var(--size-text-md);
+  transition: transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+}
+
+.chip--on {
+  border-color: var(--color-primary-vivid);
+  background-color: var(--color-chip-bg);
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+
+.card__title {
+  margin-bottom: var(--gap-sm);
+  font-size: 32rpx;
+  font-weight: 600;
+}
+
+.card__desc {
+  font-size: 32rpx;
+  color: var(--color-text-secondary);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+}
+
+.row--between {
+  justify-content: space-between;
+}
+
+.mt-md {
+  margin-top: var(--gap-md);
+}
+
+.btn {
+  height: 88rpx;
+  margin: 0;
+  padding: 0 var(--gap-lg);
+  border: none;
+  border-radius: var(--radius-md);
+  background-color: var(--color-primary);
+  color: #ffffff;
+  font-size: 32rpx;
+  line-height: 88rpx;
+  text-align: center;
+}
+
+.btn::after {
+  border: none;
+}
+
+.btn--block {
+  display: block;
+  width: 100%;
+}
+
+.btn--plain {
+  background-color: #ffffff;
+  color: var(--color-text);
+  border: 1rpx solid var(--color-border);
+}
+
+/* 小号按钮：正文与热区都不得低于硬指标（32rpx / 88rpx）——原来 26rpx/64rpx 两侧都不达标 */
+.btn--sm {
+  height: var(--touch-min);
+  padding: 0 var(--gap-md);
+  font-size: var(--size-text-md);
+  line-height: var(--touch-min);
+}
+
+.btn[disabled] {
+  opacity: 0.5;
+}
+
+/* ===== 适老化大字基础类（热区≥88rpx、关键信息≥40rpx、正文≥32rpx）===== */
+
+/* ===== 入场动画（tabBar 四个页面共用） =====
+   为什么要它：tab 之间切换没有系统转场（wx.switchTab 是瞬切），
+   内容"啪"地出现会显得廉价；补一层 420ms 的淡入 + 12rpx 上移，
+   观感就接近原生。只动 transform/opacity，走合成层，不触发布局。
+   keyframes 放在全局，避免每个 tab 页各写一份（写四份迟早会漂移）。 */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12rpx, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}

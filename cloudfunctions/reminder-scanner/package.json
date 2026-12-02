@@ -1,0 +1,9 @@
+{
+  "name": "reminder-scanner",
+  "version": "1.0.0",
+  "description": "银龄安伴 - 定时扫描用药计划生成待提醒任务（需微信云环境运行，本地以 mock 替代）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

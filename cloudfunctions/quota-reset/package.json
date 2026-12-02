@@ -1,0 +1,9 @@
+{
+  "name": "quota-reset",
+  "version": "1.0.0",
+  "description": "银龄安伴 - 通知额度模型与每日重置（需微信云环境运行，本地以 mock 替代）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

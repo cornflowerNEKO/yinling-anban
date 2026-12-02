@@ -1,0 +1,81 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/consent/login",
+    "pages/family/profile",
+    "pages/family/medicine",
+    "pages/family/inventory",
+    "pages/family/plan",
+    "pages/mine/mine",
+    "pages/mine/userinfo",
+    "pages/mine/invite",
+    "pages/mine/join",
+    "pages/family/bind",
+    "pages/family/notify",
+    "pages/family/edit",
+    "pages/family/ai-settings",
+    "pages/elder/today",
+    "pages/elder/photo",
+    "pages/elder/ask",
+    "pages/elder/mine",
+    "pages/consent/privacy",
+    "pages/consent/brand"
+  ],
+  "window": {
+    "backgroundColor": "#F2FAF6",
+    "backgroundTextStyle": "dark",
+    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarTitleText": "银龄安伴",
+    "navigationBarTextStyle": "black"
+  },
+  "tabBar": {
+    "color": "#5F7A70",
+    "selectedColor": "#1E7A5F",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页",
+        "iconPath": "assets/tabbar/home.png",
+        "selectedIconPath": "assets/tabbar/home-active.png"
+      },
+      {
+        "pagePath": "pages/family/profile",
+        "text": "档案",
+        "iconPath": "assets/tabbar/archive.png",
+        "selectedIconPath": "assets/tabbar/archive-active.png"
+      },
+      {
+        "pagePath": "pages/family/medicine",
+        "text": "药品",
+        "iconPath": "assets/tabbar/medicine.png",
+        "selectedIconPath": "assets/tabbar/medicine-active.png"
+      },
+      {
+        "pagePath": "pages/family/plan",
+        "text": "用药",
+        "iconPath": "assets/tabbar/plan.png",
+        "selectedIconPath": "assets/tabbar/plan-active.png"
+      },
+      {
+        "pagePath": "pages/mine/mine",
+        "text": "我的",
+        "iconPath": "assets/tabbar/mine.png",
+        "selectedIconPath": "assets/tabbar/mine-active.png"
+      }
+    ]
+  },
+  "style": "v2",
+  "lazyCodeLoading": "requiredComponents",
+  "sitemapLocation": "sitemap.json",
+  "__usePrivacyCheck__": true,
+  "requiredPrivateInfos": [
+    "getLocation"
+  ],
+  "permission": {
+    "scope.userLocation": {
+      "desc": "问天气时使用；不允许也能正常用药"
+    }
+  }
+}

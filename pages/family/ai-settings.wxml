@@ -1,0 +1,77 @@
+<!-- pages/family/ai-settings —— 「AI 与数据」（子女端查看页）
+     这一页回答的是**家人真正会问的问题**：小程序的 AI 帮我做了什么、我的资料给了谁、怎么关掉。
+     ⚠️ 写文案的硬规矩（2026-10-12 用户实测反馈后立的）：**页面是给家人看的，不是给开发者看的**。
+     不许出现：文件名/路径、npm、环境变量、接口格式、供应商候选清单、"重启后端"、MOCK/真实接口。
+     这些属于工程细节，摊给用户既看不懂、也不该看到（合规审核同样会看页面）。
+     · 每项能力只说两件事：**它在帮您做什么** + **现在能不能用**
+     · 提供方只写"公司名"（隐私指引里披露的是公司，不是模型版本）
+     · 关掉 AI 的入口指向「我的 → 隐私与授权」，而不是让用户去改什么配置 -->
+<view class="page">
+  <!-- 每项能力的现状 -->
+  <block wx:if="{{status}}">
+    <view class="banner banner--ok">
+      <view class="banner__title">AI 在这几件事上帮您</view>
+      <view>能用就用 AI，不能用的时候本程序会用自己的方式处理，并在页面上如实标明。</view>
+    </view>
+
+    <!-- 语音识别失败过一次（欠费/密钥错）：说清原因与出路，别让老人一直按 -->
+    <view class="banner banner--warn" wx:if="{{asrFail}}">
+      <view class="banner__title">语音识别暂时用不了</view>
+      <view>不影响吃药提醒和服药记录；您可以先用打字提问，我们会尽快恢复。</view>
+    </view>
+
+    <!-- 文字问答 / AI 整理档案 -->
+    <view class="group">
+      <view class="group-title">
+        <text>问答与整理档案</text>
+        <text class="badge {{status.text.ready ? 'badge--on' : ''}}">{{status.text.ready ? 'AI 已开启' : '暂未开启'}}</text>
+      </view>
+      <view class="field" wx:if="{{providers.text}}">
+        <text class="label">能力提供方</text>
+        <text class="value">{{providers.text}}</text>
+      </view>
+      <view class="desc">回答用药问题、把家人说的话整理成药品清单。AI 只在家人录入的档案里找依据，不会替您判断能不能一起吃、要不要调整。</view>
+    </view>
+
+    <!-- 拍照识药 -->
+    <view class="group">
+      <view class="group-title">
+        <text>拍照识药</text>
+        <text class="badge {{status.vision.ready ? 'badge--on' : ''}}">{{status.vision.ready ? 'AI 已开启' : '暂未开启'}}</text>
+      </view>
+      <view class="field" wx:if="{{providers.vision}}">
+        <text class="label">能力提供方</text>
+        <text class="value">{{providers.vision}}</text>
+      </view>
+      <view class="desc">看药盒照片，认出药名与规格。暂未开启时改为本程序内置的识别结果，并在页面上标明。</view>
+    </view>
+
+    <!-- 语音转文字 -->
+    <view class="group">
+      <view class="group-title">
+        <text>语音转文字</text>
+        <text class="badge {{status.asr.ready ? 'badge--on' : ''}}">{{status.asr.ready ? 'AI 已开启' : '暂未开启'}}</text>
+      </view>
+      <view class="field" wx:if="{{providers.asr}}">
+        <text class="label">能力提供方</text>
+        <text class="value">{{providers.asr}}</text>
+      </view>
+      <view class="desc">把老人的话转成文字，再交给上面的问答作答。暂未开启时只做演示转写，页面上会标明"不是真听您说话"。</view>
+    </view>
+
+    <button class="btn-refresh" bindtap="onRefresh">刷新</button>
+  </block>
+
+  <view class="banner banner--info" wx:elif="{{loading}}">正在查询…</view>
+
+  <view class="banner banner--err" wx:else>
+    <view class="banner__title">暂时看不到 AI 状态</view>
+    <view>请检查网络后重试；这期间提醒、记录等基础功能不受影响。</view>
+    <button class="btn-refresh" bindtap="onRefresh">重试</button>
+  </view>
+
+  <view class="note">
+    <view>这些能力由外部 AI 服务提供方处理，我们只把完成本次操作所需的内容发过去（见《用户隐私保护指引》的第三方共享说明）。</view>
+    <view>想关掉 AI：到「我的 → 隐私与授权」撤回健康信息授权即可，提醒与记录功能不受影响。</view>
+  </view>
+</view>

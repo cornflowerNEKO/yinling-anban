@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "🎤 语音识别",
+  "usingComponents": {
+    "notice-banner": "/components/notice-banner/notice-banner",
+    "empty": "/components/empty/empty",
+    "elder-tabbar": "/components/elder-tabbar/elder-tabbar",
+    "elder-head": "/components/elder-head/elder-head"
+  }
+}

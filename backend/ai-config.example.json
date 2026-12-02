@@ -1,0 +1,43 @@
+{
+  "_说明": "在此填写你的 AI 服务配置。保存后重启后端（npm run server）生效。",
+  "_说明2": "兼容所有 OpenAI /v1/chat/completions 格式的服务：DeepSeek / OpenAI / 通义千问 / 智谱 GLM 等",
+  "_说明3": "不填的组保持空字符串，该功能自动回落演示数据；页面会明确标注「这是演示数据」，不会假装是真识别",
+  "text": {
+    "_说明": "文本 LLM —— 文字问答 + AI 整理档案。deepseek-flash 支持思考模式（默认开），本项目已显式关闭以省token",
+    "baseUrl": "https://api.deepseek.com",
+    "apiKey": "",
+    "model": "deepseek-flash"
+  },
+  "vision": {
+    "_说明": "视觉 LLM —— 拍照识药。**DeepSeek 的 deepseek-flash 本身支持看图**，与 text 填同一套 baseUrl + apiKey 即可",
+    "_说明2": "限制：支持 JPEG/PNG/GIF/WebP（按文件内容判格式）；单图 ≤32MiB、请求体 ≤48MiB；图片只能放user 消息，放system/assistant 会报 400",
+    "_说明3": "deepseek-v4-pro **不支持**视觉，别填它。识药已显式设 detail=original，不降采样，以免认错药盒上的小字剂量",
+    "baseUrl": "https://api.deepseek.com",
+    "apiKey": "",
+    "model": "deepseek-flash"
+  },
+  "asr": {
+    "_说明": "语音转写。三种协议任选其一：multipart（OpenAI/硅基流动）、json（自建代理）、tencent（腾讯云一句话识别）",
+    "_腾讯云": "每月 5000 次免费、60 秒内同步返回、支持方言引擎；填 protocol=tencent + secretId/secretKey 即可",
+    "protocol": "multipart",
+    "baseUrl": "https://api.siliconflow.cn",
+    "model": "FunAudioLLM/SenseVoiceSmall",
+    "apiKey": "",
+    "secretId": "",
+    "secretKey": "",
+    "region": "ap-guangzhou",
+    "engine": "16k_zh"
+  },
+  "tts": {
+    "_说明": "语音合成 —— 把 AI 回答念给老人听（老人端「听一遍」）。DeepSeek 没有 TTS，需另配一组",
+    "_说明2": "硅基流动（推荐，与 asr 同一家的 key 即可）：baseUrl https://api.siliconflow.cn | model FunAudioLLM/CosyVoice2-0.5B",
+    "_说明3": "voice 要写成「模型:音色」，例如 FunAudioLLM/CosyVoice2-0.5B:claire；只写 claire 也行，后端会自动拼模型名",
+    "_说明4": "可用音色：alex/benjamin/charles/david（男）、anna/bella/claire/diana（女）；给老人听建议 claire（温柔）",
+    "_说明5": "speed 是语速（0.25~4），老人听建议 0.9 左右；不填默认 0.9。这一组不填 = 老人端只显示文字稿，不会假装播报",
+    "baseUrl": "https://api.siliconflow.cn",
+    "apiKey": "",
+    "model": "FunAudioLLM/CosyVoice2-0.5B",
+    "voice": "FunAudioLLM/CosyVoice2-0.5B:claire",
+    "speed": 0.9
+  }
+}

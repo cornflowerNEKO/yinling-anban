@@ -1,0 +1,58 @@
+node_modules/
+miniprogram_npm/
+project.private.config.json
+.workbuddy/
+.agent-teams/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.log*
+*.py[cod]
+backend/data/
+# 原子写的中间文件 <DB_FILE>.tmp 不带任何数据价值（见 docs/工程/t18-后端写入卫生说明.md）。
+# 显式再写一条规则，与上面的 `backend/data/` 目录整包忽略**不冲突**：两条规则的取向一致
+# （都是「忽略」），gitignore 不存在「同一路径两条规则互相抵消」，只有最后匹配者生效，
+# 这里两条都会命中 .tmp 文件且结论相同；显式写出来是为了把「数据目录里的 .tmp 不算数据」
+# 这个意图固化在规则里，免得日后 backend/data/ 被收窄成逐文件规则时残片重新暴露。
+backend/data/*.tmp
+backend/ai-config.json
+# 注意：ai-config.example.json **不要**忽略——它是纯示例（apiKey 全为空串），
+# 提交它新人才能照着配。真正含 key 的是上一行的 ai-config.json。
+# 原先这里多写了一行忽略示例文件，导致示例从未进过仓库。
+
+# 云函数构建产物：由 tools/build-cloud-function.js 从源码同步生成
+# （源码是唯一真相，产物不入库，避免"两份真相"漂移）
+cloudfunctions/api/lib/
+
+# tcb CLI 的配置/登录凭据目录（沙箱内无法写 ~/.config，用 USERPROFILE 重定向到此）。
+# **含登录 token，绝对不得入库**。
+.tcb-home/
+# npm 缓存重定向目录（全局缓存目录在工作区外被沙箱拒绝写入）
+.npm-cache/
+
+# 本地密钥文件：微信 AppID/AppSecret、会话签名密钥等。
+# **含真实凭据，绝对不得入库**（模板见 .secrets.example.json，那份 apiKey 全为空串，可以提交）。
+# 运行时不由本文件读取：部署时用 tools/push-secrets.js 推进云库 `_secrets` 单例
+# （云函数环境变量只能从入库的 cloudbaserc.json 注入，等于把密钥写进 git —— 所以改走云库）。
+.secrets.json
+
+# tcb CLI ??????? tcb ????????????????
+.cloudbase/
+
+# 本地 AI 记忆/工具状态目录（agent 运行时产物，不入库）
+.mnemon/
+
+# 过程性文档（交接/修复汇总/上传说明）不随仓库分发：本机归档在 .workbuddy/docs/，
+# 仓库里只保留 README.md 这一份对外说明。
+交接文档-*.md
+修复汇总-*.md
+上传说明.md
+
+# --- open-source hygiene ---
+.env
+.env.*
+*.pem
+*.key
+*.p12
+secrets/

@@ -1,0 +1,9 @@
+{
+  "name": "fix-family-box",
+  "version": "1.0.0",
+  "description": "银龄安伴 - 一次性数据整理（药箱归属回填 / 无主药清理 / 库存去重），默认 dry-run",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

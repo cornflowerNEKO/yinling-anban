@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>银龄安伴 · 本地后端</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f5f6f8; color: #1a1a1a; line-height: 1.6;
+    padding: 24px; max-width: 960px; margin: 0 auto;
+  }
+  header { margin-bottom: 24px; }
+  h1 { font-size: 22px; font-weight: 600; }
+  .subtitle { color: #888; font-size: 13px; margin-top: 4px; }
+  .status-bar {
+    display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px;
+  }
+  .badge {
+    background: #fff; border-radius: 8px; padding: 10px 16px;
+    font-size: 13px; display: flex; align-items: center; gap: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #52c41a; }
+  .dot.off { background: #ff4d4f; }
+  .badge b { color: #1890ff; font-weight: 600; }
+  .section { margin-top: 28px; }
+  .section h2 { font-size: 16px; margin-bottom: 12px; border-left: 3px solid #1890ff; padding-left: 10px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: #fff; border-radius: 8px; padding: 14px 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .card-title { font-size: 13px; color: #666; margin-bottom: 8px; }
+  .card-title code { color: #1890ff; font-family: Consolas, Monaco, monospace; }
+  .card-body {
+    font-size: 12px; font-family: Consolas, Monaco, monospace;
+    white-space: pre-wrap; word-break: break-all; color: #333;
+    max-height: 240px; overflow-y: auto; background: #fafafa;
+    padding: 10px; border-radius: 4px;
+  }
+  .card-body.loading { color: #bbb; }
+  .card-body.error { color: #ff4d4f; }
+  .routes { font-size: 12px; font-family: Consolas, Monaco, monospace; }
+  .route {
+    display: inline-block; background: #f0f5ff; color: #1890ff;
+    border-radius: 3px; padding: 2px 8px; margin: 2px;
+  }
+  .route.GET { background: #f6ffed; color: #52c41a; }
+  .route.POST { background: #fff7e6; color: #fa8c16; }
+  .route.PUT { background: #f9f0ff; color: #722ed1; }
+  .route.DELETE { background: #fff1f0; color: #ff4d4f; }
+  .hint {
+    background: #e6f7ff; border: 1px solid #91d5ff; border-radius: 6px;
+    padding: 12px 16px; font-size: 13px; color: #096dd9; margin-top: 16px;
+  }
+  .hint code { background: #bae7ff; padding: 1px 6px; border-radius: 3px; font-family: Consolas, Monaco, monospace; }
+  .refresh-btn {
+    background: #1890ff; color: #fff; border: none; border-radius: 6px;
+    padding: 6px 14px; font-size: 13px; cursor: pointer; margin-left: 8px;
+  }
+  .refresh-btn:hover { background: #40a9ff; }
+  /* ===== 功能开关 ===== */
+  .switch-card { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .switch-main { display: flex; align-items: center; gap: 12px; }
+  .switch-label { font-size: 14px; font-weight: 600; }
+  .switch-desc { font-size: 12px; color: #888; margin-top: 2px; }
+  .toggle { position: relative; display: inline-block; width: 48px; height: 26px; flex: none; }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute; inset: 0; cursor: pointer; background: #ccc;
+    border-radius: 26px; transition: .2s;
+  }
+  .slider:before {
+    content: ""; position: absolute; height: 20px; width: 20px; left: 3px; top: 3px;
+    background: #fff; border-radius: 50%; transition: .2s;
+  }
+  .toggle input:checked + .slider { background: #52c41a; }
+  .toggle input:checked + .slider:before { transform: translateX(22px); }
+  .admin-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+  .admin-row input {
+    flex: 1; min-width: 200px; padding: 8px 10px; border: 1px solid #ddd;
+    border-radius: 6px; font-size: 13px;
+  }
+  .save-msg { font-size: 13px; }
+  .save-msg.ok { color: #52c41a; }
+  .save-msg.err { color: #ff4d4f; }
+  .ready-state { font-size: 12px; margin-top: 8px; }
+  .ready-state.ok { color: #52c41a; }
+  .ready-state.warn { color: #fa8c16; }
+  footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid #eee; color: #bbb; font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>银龄安伴 · 本地后端</h1>
+  <div class="subtitle">零依赖 · 复用 mock 引擎 · 50 个契约端点</div>
+  <div class="status-bar" id="statusBar">
+    <div class="badge"><span class="dot" id="dot"></span><span id="statusText">连接中…</span></div>
+    <div class="badge">路由 <b id="routeCount">—</b></div>
+    <div class="badge">运行 <b id="uptime">—</b></div>
+    <div class="badge">存储 <b id="storage">—</b></div>
+    <button class="refresh-btn" onclick="loadAll()">刷新</button>
+  </div>
+</header>
+
+<div class="hint">
+  种子数据只有一位老人 <code>elder-demo-001</code>（「爸爸」）。
+  切到小程序端：把 <code>config/index.js</code> 的 <code>ENV</code> 改成 <code>'local'</code>，开发者工具勾「不校验合法域名」。
+</div>
+
+<div class="section">
+  <h2>功能开关</h2>
+  <div class="card switch-card">
+    <div class="switch-main">
+      <label class="toggle">
+        <input type="checkbox" id="ttsToggle" checked>
+        <span class="slider"></span>
+      </label>
+      <div>
+        <div class="switch-label">老人端 AI 回答语音播报</div>
+        <div class="switch-desc">开启后：老人问完问题会自动念一遍，还能点「听一遍」重播；关闭后：只显示文字，不出现播报入口。</div>
+        <div class="ready-state" id="ttsReady">正在检查服务端语音合成…</div>
+      </div>
+    </div>
+    <button class="refresh-btn" onclick="saveSettings()">保存</button>
+  </div>
+  <div class="admin-row">
+    <span style="font-size:12px;color:#888">管理令牌</span>
+    <input type="password" id="adminToken" placeholder="本机访问可留空；后端开到局域网/公网时填 ADMIN_TOKEN">
+    <span class="save-msg" id="saveMsg"></span>
+  </div>
+</div>
+
+<div class="section">
+  <h2>关键接口实时响应</h2>
+  <div class="grid" id="apiGrid"></div>
+</div>
+
+<div class="section">
+  <h2>全部路由（50 个）</h2>
+  <div class="routes" id="routeList"></div>
+</div>
+
+<footer>银龄安伴后端 · Node 原生 http · mock 引擎直驱</footer>
+
+<script>
+function el(tag, cls, html) {
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (html !== undefined) e.innerHTML = html;
+  return e;
+}
+
+function fmtJSON(obj) {
+  try { return JSON.stringify(obj, null, 2); } catch(e) { return String(obj); }
+}
+
+function fetchCard(title, method, path, body) {
+  var card = el('div', 'card');
+  card.appendChild(el('div', 'card-title', title + ' <code>' + method + ' ' + path + '</code>'));
+  var bodyEl = el('div', 'card-body loading', '加载中…');
+  card.appendChild(bodyEl);
+
+  var opts = { method: method };
+  if (body) {
+    opts.headers = { 'Content-Type': 'application/json' };
+    opts.body = JSON.stringify(body);
+  }
+  fetch(path, opts).then(function(r){ return r.json(); }).then(function(res){
+    bodyEl.className = 'card-body';
+    bodyEl.textContent = fmtJSON(res);
+  }).catch(function(err){
+    bodyEl.className = 'card-body error';
+    bodyEl.textContent = '请求失败: ' + err.message;
+  });
+  return card;
+}
+
+function loadAll() {
+  // 状态
+  fetch('/health').then(function(r){ return r.json(); }).then(function(res){
+    var d = res.data || {};
+    document.getElementById('dot').className = 'dot';
+    document.getElementById('statusText').textContent = '在线';
+    document.getElementById('routeCount').textContent = d.routes;
+    document.getElementById('uptime').textContent = d.uptime + 's';
+    document.getElementById('storage').textContent = d.storage;
+  }).catch(function(){
+    document.getElementById('dot').className = 'dot off';
+    document.getElementById('statusText').textContent = '离线';
+  });
+
+  // 关键接口
+  var grid = document.getElementById('apiGrid');
+  grid.innerHTML = '';
+  grid.appendChild(fetchCard('健康检查', 'GET', '/health'));
+  grid.appendChild(fetchCard('通知额度', 'GET', '/api/notify/quota?elderId=elder-demo-001'));
+  grid.appendChild(fetchCard('今日用药计划', 'GET', '/api/plan/today?elderId=elder-demo-001&date=2026-09-21'));
+  grid.appendChild(fetchCard('老人列表', 'GET', '/api/elder/list'));
+  grid.appendChild(fetchCard('指标汇总', 'GET', '/api/metrics/summary'));
+  grid.appendChild(fetchCard('通知列表', 'GET', '/api/notify/list?elderId=elder-demo-001'));
+
+  // 路由
+  fetch('/health').then(function(r){ return r.json(); }).then(function(){
+    // 路由从 /api/elder/list 旁路拿不到，直接硬编码展示（与 listRoutes 同源）
+  });
+}
+
+// 路由清单由 server 注入
+var ROUTES = window.__ROUTES__ || [];
+var routeList = document.getElementById('routeList');
+if (ROUTES.length) {
+  ROUTES.forEach(function(r){
+    var parts = r.split(' ');
+    var m = parts[0], p = parts.slice(1).join(' ');
+    var span = el('span', 'route ' + m, m + ' ' + p);
+    routeList.appendChild(span);
+  });
+} else {
+  routeList.textContent = '（路由清单由服务端注入）';
+}
+
+// ===== 功能开关 =====
+var ADMIN_KEY = 'wb_admin_token';
+function adminToken() {
+  try { return localStorage.getItem(ADMIN_KEY) || ''; } catch (e) { return ''; }
+}
+
+function loadSettings() {
+  // 开关当前值
+  fetch('/api/app/settings').then(function(r){ return r.json(); }).then(function(res){
+    var d = (res && res.data) || {};
+    document.getElementById('ttsToggle').checked = d.ttsEnabled !== false;
+  }).catch(function(){
+    document.getElementById('ttsToggle').checked = false;
+  });
+  // 服务端语音合成是否就绪（只报布尔与模型名，不回 key）
+  fetch('/api/ai/status').then(function(r){ return r.json(); }).then(function(res){
+    var ai = (res && res.data) || {};
+    var tts = ai.tts || {};
+    var elReady = document.getElementById('ttsReady');
+    if (tts.ready) {
+      elReady.className = 'ready-state ok';
+      elReady.textContent = '服务端语音合成：已就绪（' + (tts.model || '') + ' / ' + (tts.voice || '') + '）';
+    } else {
+      elReady.className = 'ready-state warn';
+      elReady.textContent = '服务端语音合成：未配置 —— 页面会自动退回文字稿；配置见 backend/ai-config.json 的 tts 组';
+    }
+  }).catch(function(){});
+}
+
+function saveSettings() {
+  var enabled = document.getElementById('ttsToggle').checked;
+  var token = String(document.getElementById('adminToken').value || '').trim();
+  try { if (token) localStorage.setItem(ADMIN_KEY, token); } catch (e) {}
+  var msg = document.getElementById('saveMsg');
+  msg.className = 'save-msg';
+  msg.textContent = '保存中…';
+  fetch('/api/admin/app-settings', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', 'x-admin-token': token },
+    body: JSON.stringify({ ttsEnabled: enabled })
+  }).then(function(r){ return r.json(); }).then(function(res){
+    if (res && res.code === 0) {
+      msg.className = 'save-msg ok';
+      msg.textContent = '已保存：语音播报' + (enabled ? '已开启' : '已关闭') + '（小程序下次进页面生效）';
+    } else {
+      msg.className = 'save-msg err';
+      msg.textContent = '保存失败：' + ((res && res.message) || '未知错误');
+    }
+  }).catch(function(err){
+    msg.className = 'save-msg err';
+    msg.textContent = '保存失败：' + (err && err.message ? err.message : '网络异常');
+  });
+}
+
+loadAll();
+loadSettings();
+try {
+  document.getElementById('adminToken').value = adminToken();
+} catch (e) {}
+setInterval(function(){
+  // 只刷新状态徽章，不刷全部卡片（避免打乱阅读）
+  fetch('/health').then(function(r){ return r.json(); }).then(function(res){
+    var d = res.data || {};
+    document.getElementById('uptime').textContent = d.uptime + 's';
+  }).catch(function(){});
+}, 5000);
+</script>
+</body>
+</html>

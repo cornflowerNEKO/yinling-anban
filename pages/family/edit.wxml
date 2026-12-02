@@ -1,0 +1,421 @@
+<!-- pages/family/edit —— 家人端统一编辑页（老人端无此入口） -->
+<view class="page">
+  <view class="blocked" wx:if="{{blocked}}">
+    <view class="blocked__title">这一页只有建档的家人可以改</view>
+    <view class="blocked__text">您现在是「老人端」视角：档案与用药信息都是只读的。需要修改时请让家里人操作。</view>
+    <view class="blocked__btn" bindtap="onBack">返回</view>
+  </view>
+
+  <!-- 目标已被删：说清"为什么不显示表单"，并给唯一出口 -->
+  <block wx:elif="{{!loading && missing}}">
+    <view class="blocked">
+      <view class="blocked__title">{{missingTitle}}</view>
+      <view class="blocked__text">{{missingText}}</view>
+      <view class="blocked__btn" bindtap="onBack">返回列表</view>
+    </view>
+  </block>
+
+  <block wx:elif="{{!loading}}">
+    <!-- ============ 档案（F-A03：每个字段旁标用途） ============ -->
+    <block wx:if="{{type === 'elder'}}">
+      <view class="card">
+        <view class="card__title">基础信息</view>
+        <!-- 拍病历/诊断书/说明书 → 提取疾病、医嘱、过敏，只填空字段（手写优先） -->
+        <view class="ai-row">
+          <view class="ai-row__btn {{profRecognizing ? 'ai-row__btn--busy' : ''}}" bindtap="onRecognizeProfile">
+            {{profRecognizing ? '识别中…' : '📄 拍照识别档案'}}
+          </view>
+          <view class="ai-row__tip">拍病历或说明书，自动填疾病与医嘱</view>
+        </view>
+        <view class="photo-row">
+          <view class="photo-row__label">老人照片<text class="hint">可留空</text></view>
+          <view class="photo-row__body">
+            <image wx:if="{{photo}}" class="photo-row__img photo-row__img--round" src="data:image/jpeg;base64,{{photo}}" mode="aspectFill" />
+            <view class="photo-row__actions">
+              <view class="photo-row__btn" bindtap="onPickPhoto">{{photo ? '换一张' : '上传照片'}}</view>
+              <view wx:if="{{photo}}" class="photo-row__btn photo-row__btn--ghost" bindtap="onRemovePhoto">去掉</view>
+            </view>
+          </view>
+        </view>
+        <view class="form-row">
+          <view class="form-row__label">您与老人的关系<text class="required">必填</text></view>
+          <picker mode="selector" range="{{dict.relations}}" value="{{form.relationIndex}}" bindchange="onPicker" data-field="relation">
+            <view class="picker {{form.relation ? '' : 'picker--placeholder'}}">{{form.relation || '请选择'}} ›</view>
+          </picker>
+        </view>
+        <view class="form-row">
+          <view class="form-row__label">对老人的称呼<text class="required">必填</text></view>
+          <input class="form-input" value="{{form.name}}" data-field="name" bindinput="onInput" placeholder="如：爸爸" placeholder-class="ph" />
+          <!-- F-A03 字段级用途标注（P0 合规）：每个采集字段都要写清用来做什么。
+               2026-10-15 恢复显示 —— 之前移除的理由是文案是"实现者黑话"（如「判断字号与播报语速」），
+               那要改的是**文案**而不是撤掉标注：用户有权知道每个字段的用途。 -->
+          <view class="field-usage">{{usage.name}}</view>
+        </view>
+        <view class="form-row">
+          <view class="form-row__label">出生年份<text class="required">必填</text></view>
+          <picker mode="date" fields="year" value="{{form.birthYear ? form.birthYear + '-01-01' : '1950-01-01'}}" start="1925-01-01" end="{{thisYear}}-12-31" bindchange="onYearChange">
+            <view class="picker {{form.birthYear ? '' : 'picker--placeholder'}}">{{form.birthYear || '请选择'}} ›</view>
+          </picker>
+          <view class="field-usage">{{usage.birthYear}}</view>
+        </view>
+        <view class="form-row">
+          <view class="form-row__label">性别</view>
+          <picker mode="selector" range="{{dict.genders}}" range-key="label" value="{{form.genderIndex}}" bindchange="onPicker" data-field="gender">
+            <view class="picker">{{dict.genders[form.genderIndex].label}} ›</view>
+          </picker>
+        </view>
+        <view class="form-row">
+          <view class="form-row__label">所在城市<text class="required">必填</text></view>
+          <picker mode="multiSelector" range="{{regionRange}}" value="{{regionIndex}}" bindcolumnchange="onRegionColumn" bindchange="onRegionChange">
+            <view class="picker {{form.city ? '' : 'picker--placeholder'}}">{{form.city || '请选择省 / 市 / 区县 / 镇'}} ›</view>
+          </picker>
+          <block wx:if="{{manualRegion}}">
+            <input class="form-input form-input--mt" value="{{regionManual[0]}}" data-index="0" bindinput="onRegionManualInput" placeholder="省 / 直辖市" placeholder-class="ph" />
+            <input class="form-input form-input--mt" value="{{regionManual[1]}}" data-index="1" bindinput="onRegionManualInput" placeholder="市" placeholder-class="ph" />
+            <input class="form-input form-input--mt" value="{{regionManual[2]}}" data-index="2" bindinput="onRegionManualInput" placeholder="区 / 县 / 县级市" placeholder-class="ph" />
+            <input class="form-input form-input--mt" value="{{regionManual[3]}}" data-index="3" bindinput="onRegionManualInput" placeholder="镇 / 街道" placeholder-class="ph" />
+          </block>
+        </view>
+        <view class="form-row">
+          <view class="form-row__label">手机号（选填）</view>
+          <input class="form-input" type="number" maxlength="11" value="{{form.mobile}}" data-field="mobile" bindinput="onInput" placeholder="11 位手机号" placeholder-class="ph" />
+        </view>
+      </view>
+
+      <!-- 紧急联系人（2026-10-29）：老人端「打给家人」直接拨第一位。
+           注意：上面那个手机号是**老人自己的**，不是子女的。 -->
+      <view class="card">
+        <view class="card__title">紧急联系人（老人端能一键拨打）</view>
+        <view class="contact-row" wx:for="{{form.contacts}}" wx:key="index">
+          <input class="form-input contact-row__name" value="{{item.name}}" data-index="{{index}}" data-field="name" bindinput="onContactInput" placeholder="称呼（如女儿）" placeholder-class="ph" />
+          <input class="form-input contact-row__phone" type="number" maxlength="12" value="{{item.phone}}" data-index="{{index}}" data-field="phone" bindinput="onContactInput" placeholder="手机号" placeholder-class="ph" />
+          <view class="contact-row__del" data-index="{{index}}" bindtap="onRemoveContact" hover-class="is-pressed" hover-stay-time="80">删除</view>
+        </view>
+        <view class="contact-add" wx:if="{{form.contacts.length < 3}}" bindtap="onAddContact" hover-class="is-pressed" hover-stay-time="80">+ 添加联系人</view>
+        <view class="field-usage">最多 3 位；不填的话，老人端「打给家人」会提示他来问您要号码。</view>
+      </view>
+
+      <view class="card">
+        <view class="card__title">慢病与过敏</view>
+        <view class="chip-group">
+          <view class="chip {{item.checked ? 'chip--on' : ''}}" wx:for="{{diseases}}" wx:key="label" data-list="diseases" data-index="{{index}}" bindtap="onToggle">{{item.label}}</view>
+        </view>
+        <!-- F-A03：慢病与过敏两处各自标用途（可标不出用途的字段就不采集） -->
+        <view class="field-usage">{{usage.disease}}</view>
+        <view class="chip-group chip-group--mt">
+          <view class="chip {{item.checked ? 'chip--on' : ''}}" wx:for="{{allergies}}" wx:key="label" data-list="allergies" data-index="{{index}}" bindtap="onToggle">{{item.label}}</view>
+        </view>
+        <view class="field-usage">{{usage.allergy}}</view>
+        <!-- 病史凭证图：拍病历/诊断证明。文字是家属转述，图是医生原文，复诊拿得出来 -->
+        <view class="photo-row photo-row--compact">
+          <view class="photo-row__label">病史凭证<text class="hint">病历/诊断证明</text></view>
+          <view class="photo-row__body">
+            <image wx:if="{{evDisease}}" class="photo-row__img" src="data:image/jpeg;base64,{{evDisease}}" mode="aspectFill" />
+            <view class="photo-row__actions">
+              <view class="photo-row__btn" data-kind="disease" bindtap="onPickEvidence">{{evDisease ? '换一张' : '拍一张'}}</view>
+              <view wx:if="{{evDisease}}" class="photo-row__btn photo-row__btn--ghost" data-kind="disease" bindtap="onRemoveEvidence">去掉</view>
+            </view>
+          </view>
+        </view>
+        <!-- 过敏凭证图：过敏原化验单。建档页能拍，档案页/本页此前看不到也改不了 ——
+             拍了等于丢（补全：2026-10-26） -->
+        <view class="photo-row photo-row--compact">
+          <view class="photo-row__label">过敏凭证<text class="hint">过敏原化验单</text></view>
+          <view class="photo-row__body">
+            <image wx:if="{{evAllergy}}" class="photo-row__img" src="data:image/jpeg;base64,{{evAllergy}}" mode="aspectFill" />
+            <view class="photo-row__actions">
+              <view class="photo-row__btn" data-kind="allergy" bindtap="onPickEvidence">{{evAllergy ? '换一张' : '拍一张'}}</view>
+              <view wx:if="{{evAllergy}}" class="photo-row__btn photo-row__btn--ghost" data-kind="allergy" bindtap="onRemoveEvidence">去掉</view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="card">
+        <view class="card__title">医嘱</view>
+        <view class="chip-group">
+          <view class="chip {{item.checked ? 'chip--on' : ''}}" wx:for="{{adviceTags}}" wx:key="label" data-list="adviceTags" data-index="{{index}}" bindtap="onToggle">{{item.label}}</view>
+        </view>
+        <textarea class="form-textarea" value="{{form.doctorAdvice}}" data-field="doctorAdvice" bindinput="onInput" placeholder="医生原话（选填）" placeholder-class="ph" maxlength="500"></textarea>
+        <!-- 医嘱凭证图：拍处方单/出院小结。家属转述容易漏，医生原文更可信 -->
+        <view class="photo-row photo-row--compact">
+          <view class="photo-row__label">医嘱凭证<text class="hint">处方单/出院小结</text></view>
+          <view class="photo-row__body">
+            <image wx:if="{{evAdvice}}" class="photo-row__img" src="data:image/jpeg;base64,{{evAdvice}}" mode="aspectFill" />
+            <view class="photo-row__actions">
+              <view class="photo-row__btn" data-kind="advice" bindtap="onPickEvidence">{{evAdvice ? '换一张' : '拍一张'}}</view>
+              <view wx:if="{{evAdvice}}" class="photo-row__btn photo-row__btn--ghost" data-kind="advice" bindtap="onRemoveEvidence">去掉</view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="card">
+        <view class="card__title">忌口与饮食注意</view>
+        <view class="chip-group">
+          <view class="chip {{item.checked ? 'chip--on' : ''}}" wx:for="{{dietTaboo}}" wx:key="label" data-list="dietTaboo" data-index="{{index}}" bindtap="onToggle">{{item.label}}</view>
+        </view>
+        <input class="form-input form-input--mt" value="{{form.dietTabooNote}}" data-field="dietTabooNote" bindinput="onInput" placeholder="其他忌口（选填）" placeholder-class="ph" />
+      </view>
+
+      <view class="card">
+        <view class="card__title">其他备注</view>
+        <textarea class="form-textarea" value="{{form.note}}" data-field="note" bindinput="onInput" placeholder="住院史、生活习惯等（选填）" placeholder-class="ph" maxlength="500"></textarea>
+      </view>
+
+      <view class="card" wx:if="{{audits.length}}">
+        <view class="card__title">修改记录（最近 {{audits.length}} 次）</view>
+        <view class="audit" wx:for="{{audits}}" wx:key="id">
+          <view class="audit__head">{{item.timeText}} · {{item.operatorName}}</view>
+          <view class="audit__body">{{item.changeText}}</view>
+        </view>
+      </view>
+    </block>
+
+    <!-- ============ 药品（F-E01 录入 / 拍照识药后补全） ============ -->
+    <block wx:elif="{{type === 'medicine'}}">
+      <view class="card">
+        <view class="card__title">药品信息</view>
+        <!-- 拍照识药：拍药盒 → 识别 → 弹层人工勾选后自动填药名/规格 -->
+        <view class="ai-row">
+          <view class="ai-row__btn {{recognizing ? 'ai-row__btn--busy' : ''}}" bindtap="onRecognizeMedicine">
+            {{recognizing ? '识别中…' : '📷 拍照识药'}}
+          </view>
+          <view class="ai-row__tip">拍药盒，认出来您核对后自动填</view>
+        </view>
+        <view class="photo-row">
+          <view class="photo-row__label">药盒照片<text class="hint">可留空</text></view>
+          <view class="photo-row__body">
+            <image wx:if="{{photo}}" class="photo-row__img" src="data:image/jpeg;base64,{{photo}}" mode="aspectFill" />
+            <view class="photo-row__actions">
+              <view class="photo-row__btn" bindtap="onPickPhoto">{{photo ? '换一张' : '上传照片'}}</view>
+              <view wx:if="{{photo}}" class="photo-row__btn photo-row__btn--ghost" bindtap="onRemovePhoto">去掉</view>
+            </view>
+          </view>
+        </view>
+        <view class="form-row">
+          <view class="form-row__label">药品名称<text class="required">必填</text></view>
+          <input class="form-input" value="{{form.medName}}" data-field="medName" bindinput="onInput" placeholder="按药盒原文填写" placeholder-class="ph" />
+        </view>
+        <view class="form-row">
+          <view class="form-row__label">规格</view>
+          <input class="form-input" value="{{form.spec}}" data-field="spec" bindinput="onInput" placeholder="如：5mg×28片" placeholder-class="ph" />
+        </view>
+        <view class="form-row">
+          <view class="form-row__label">每次用量<text class="hint">由家人按医生处方录入</text></view>
+          <input class="form-input" value="{{form.dose}}" data-field="dose" bindinput="onInput" placeholder="如：1片 / 半片" placeholder-class="ph" />
+        </view>
+        <view class="form-row">
+          <view class="form-row__label">单位<text class="hint">点一下直接换</text></view>
+          <view class="chip-group">
+            <view class="chip {{item === form.unit ? 'chip--on' : ''}}" wx:for="{{dict.units}}" wx:key="*this" data-unit="{{item}}" bindtap="onPickUnit">{{item}}</view>
+          </view>
+        </view>
+        <view class="form-row">
+          <view class="form-row__label">关键药（漏服立即通知）</view>
+          <view class="switch-row" bindtap="onToggleKey">
+            <view class="switch {{form.isKeyMed ? 'switch--on' : ''}}"><view class="switch__dot"></view></view>
+            <text class="switch-row__text">{{form.isKeyMed ? '已开启' : '未开启'}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="card">
+        <view class="card__title">服用时间<text class="hint">点已有时间＝取消；下方可加新时间</text></view>
+        <view class="chip-group">
+          <view class="chip {{item.checked ? 'chip--on' : ''}}" wx:for="{{form.times}}" wx:key="value" data-index="{{index}}" bindtap="onToggleTime">{{item.label}}</view>
+        </view>
+        <view class="inline-row">
+          <picker class="inline-row__input" mode="time" value="{{form.customTime || '08:00'}}" bindchange="onTimePicked">
+            <view class="form-input">{{form.customTime || '其他时间（点这里上下滑选）'}}</view>
+          </picker>
+          <view class="inline-row__btn" bindtap="onAddCustomTime">加上</view>
+        </view>
+      </view>
+
+      <!-- 给谁吃（2026-11-03）：药属于全家，不必在建药时就绑定某位家人；
+           不选也可以保存，药会留在药箱里，之后在药品页再分配。 -->
+      <view class="card">
+        <view class="card__title">给谁吃<text class="hint">可多选；不选就只放进药箱</text></view>
+        <view class="chip-group" wx:if="{{eaterOptions.length}}">
+          <view class="chip {{item.checked ? 'chip--on' : ''}}" wx:for="{{eaterOptions}}" wx:key="id" data-id="{{item.id}}" bindtap="onToggleEater">{{item.name}}</view>
+        </view>
+        <view class="readonly" wx:if="{{!eaterOptions.length}}">还没有家人档案。可以先存进药箱，建好档案后再分配。</view>
+        <view class="readonly" wx:if="{{eaterOptions.length}}">选中的家人会按上面的服用时间收到提醒；不选则谁都不会被提醒。</view>
+      </view>
+
+      <view class="card">
+        <view class="card__title">提醒里附一句（选填）</view>
+        <input class="form-input" value="{{form.reminderText}}" data-field="reminderText" bindinput="onInput" placeholder="如：饭后服用" placeholder-class="ph" />
+      </view>
+    </block>
+
+    <!-- ============ 用药计划（F-C01：剂量只读、时间点可改、停用不删除、version 自增） ============ -->
+    <block wx:elif="{{type === 'plan'}}">
+      <view class="card" wx:if="{{target}}">
+        <view class="card__title">{{target.medicineName}}</view>
+        <view class="readonly">每次用量（按录入原文，不可在此修改）：{{target.doseText}}</view>
+        <view class="readonly">当前版本：{{target.versionText}}（改时间点后自动 +1，旧版本归档可查）</view>
+      </view>
+      <view class="card">
+        <view class="card__title">服用时间点</view>
+        <view class="chip-group">
+          <view class="chip {{item.checked ? 'chip--on' : ''}}" wx:for="{{form.times}}" wx:key="value" data-index="{{index}}" bindtap="onToggleTime">{{item.label}}</view>
+        </view>
+        <view class="inline-row">
+          <picker class="inline-row__input" mode="time" value="{{form.customTime || '08:00'}}" bindchange="onTimePicked">
+            <view class="form-input">{{form.customTime || '其他时间（点这里上下滑选）'}}</view>
+          </picker>
+          <view class="inline-row__btn" bindtap="onAddCustomTime">加上</view>
+        </view>
+      </view>
+      <view class="card">
+        <view class="card__title">计划状态</view>
+        <view class="switch-row" bindtap="onToggleEnabled">
+          <view class="switch {{form.enabled ? 'switch--on' : ''}}"><view class="switch__dot"></view></view>
+          <text class="switch-row__text">{{form.enabled ? '进行中' : '已停用（不再提醒，历史记录保留）'}}</text>
+        </view>
+        <input class="form-input form-input--mt" value="{{form.planNote}}" data-field="planNote" bindinput="onInput" placeholder="备注（选填）" placeholder-class="ph" />
+      </view>
+    </block>
+
+    <!-- ============ 库存（F-E01：留空 = 未管理库存） ============ -->
+    <block wx:elif="{{type === 'inventory'}}">
+      <view class="card">
+        <view class="card__title">{{target.medicineName || '库存盘点'}}</view>
+        <view class="form-row">
+          <view class="form-row__label">剩余量（留空 = 未管理库存，不参与扣减与告警）</view>
+          <input class="form-input" type="digit" value="{{form.stock}}" data-field="stock" bindinput="onInput" placeholder="如：12" placeholder-class="ph" />
+        </view>
+        <view class="form-row">
+          <view class="form-row__label">单位<text class="hint">点一下直接换</text></view>
+          <view class="chip-group">
+            <view class="chip {{item === form.unit ? 'chip--on' : ''}}" wx:for="{{dict.units}}" wx:key="*this" data-unit="{{item}}" bindtap="onPickUnit">{{item}}</view>
+          </view>
+        </view>
+        <view class="form-row">
+          <view class="form-row__label">提醒阈值（留空 = 按 3 天量自动算）</view>
+          <input class="form-input" type="digit" value="{{form.lowThreshold}}" data-field="lowThreshold" bindinput="onInput" placeholder="如：6" placeholder-class="ph" />
+        </view>
+        <view class="form-row">
+          <view class="form-row__label">有效期（可只写到月，如 2026-09 按 9 月最后一天算）</view>
+          <input class="form-input" value="{{form.expiredAt}}" data-field="expiredAt" bindinput="onInput" placeholder="2026-09-30" placeholder-class="ph" />
+        </view>
+        <view class="readonly">「已吃」会自动扣一次用量；扣到 0 会给家人一条「建议盘点一次」的提醒。</view>
+      </view>
+    </block>
+
+    <!-- ============ 复诊（F-E03：日期必填，其余可空） ============ -->
+    <block wx:else>
+      <view class="card">
+        <view class="card__title">复诊安排</view>
+        <view class="form-row">
+          <view class="form-row__label">复诊日期<text class="required">必填</text></view>
+          <picker mode="date" value="{{form.visitDate}}" bindchange="onDateChange">
+            <view class="picker {{form.visitDate ? '' : 'picker--placeholder'}}">{{form.visitDate || '请选择'}} ›</view>
+          </picker>
+        </view>
+        <view class="form-row">
+          <view class="form-row__label">时间（可空，默认 09:00）</view>
+          <picker mode="time" value="{{form.visitTime}}" bindchange="onTimeChange">
+            <view class="picker">{{form.visitTime || '09:00'}} ›</view>
+          </picker>
+        </view>
+        <view class="form-row">
+          <view class="form-row__label">项目（可空，默认「去医院」）</view>
+          <input class="form-input" value="{{form.visitTitle}}" data-field="visitTitle" bindinput="onInput" placeholder="如：心内科复诊" placeholder-class="ph" />
+        </view>
+        <view class="form-row">
+          <view class="form-row__label">类型</view>
+          <picker mode="selector" range="{{dict.visitTypes}}" range-key="label" value="{{form.visitTypeIndex}}" bindchange="onPicker" data-field="visitType">
+            <view class="picker">{{dict.visitTypes[form.visitTypeIndex].label}} ›</view>
+          </picker>
+        </view>
+        <view class="form-row">
+          <view class="form-row__label">医院（可空）</view>
+          <input class="form-input" value="{{form.hospital}}" data-field="hospital" bindinput="onInput" placeholder="如：市第一人民医院" placeholder-class="ph" />
+        </view>
+        <view class="form-row">
+          <view class="form-row__label">备注（可空）</view>
+          <input class="form-input" value="{{form.visitNote}}" data-field="visitNote" bindinput="onInput" placeholder="如：带好病历本" placeholder-class="ph" />
+        </view>
+        <view class="switch-row" wx:if="{{mode === 'edit'}}" bindtap="onToggleDone">
+          <view class="switch {{form.done ? 'switch--on' : ''}}"><view class="switch__dot"></view></view>
+          <text class="switch-row__text">{{form.done ? '已标注这次复诊完成' : '标记为已完成'}}</text>
+        </view>
+      </view>
+    </block>
+
+    <!-- 新建药品时顺手记库存（2026-11-02 用户要求）：不用先存药、再绕去库存页 -->
+    <!-- 条件是 mode === 'create'（2026-11-03 修）：页面新建时设的是 'create'，
+         之前写成 'add' 导致这张卡片**从来没显示过**，用户以为"创建时不能记库存"。 -->
+    <view class="card" wx:if="{{type === 'medicine' && mode === 'create'}}">
+      <view class="card__title">库存（可留空）</view>
+      <view class="form-row">
+        <view class="form-row__label">现在有多少</view>
+        <input class="form-input" type="digit" value="{{form.stock}}" data-field="stock" bindinput="onInput" placeholder="如 28（单位跟上面的「单位」一致）" placeholder-class="ph" />
+      </view>
+      <view class="form-row">
+        <view class="form-row__label">低于多少提醒</view>
+        <input class="form-input" type="digit" value="{{form.lowThreshold}}" data-field="lowThreshold" bindinput="onInput" placeholder="如 10" placeholder-class="ph" />
+      </view>
+      <view class="form-row">
+        <view class="form-row__label">有效期（可空）</view>
+        <input class="form-input" value="{{form.expiredAt}}" data-field="expiredAt" bindinput="onInput" placeholder="2026-09 或 2026-09-30" placeholder-class="ph" />
+      </view>
+      <view class="field-usage">填了才会提醒「快吃完了」；留空以后也能在药品页补。</view>
+    </view>
+
+    <!-- 库存（2026-11-02 用户要求）：与这个药绑定，在药品页就能看/改，
+         不用再绕到「库存管理」里去找。保存时一定带 medicineId，不会再出现"没关联上"。 -->
+    <view class="card inv-card" wx:if="{{type === 'medicine' && mode === 'edit' && id}}">
+      <view class="card__title">库存</view>
+      <block wx:if="{{medInventory && medInventory.managed}}">
+        <view class="inv-card__main">还剩 {{medInventory.stock}}{{medInventory.unit || form.unit}}</view>
+        <view class="inv-card__sub">
+          <text wx:if="{{medInventory.lowThreshold !== '' && medInventory.lowThreshold !== null}}">低于 {{medInventory.lowThreshold}} 时提醒</text>
+          <text wx:else>未设提醒阈值</text>
+          <text wx:if="{{medInventory.expiredAt}}"> · 有效期 {{medInventory.expiredAt}}</text>
+        </view>
+      </block>
+      <block wx:else>
+        <view class="inv-card__main">还没记录库存</view>
+        <view class="inv-card__sub">记一次数量，之后才会提醒「快吃完了」。</view>
+      </block>
+      <view class="btn btn--primary inv-card__btn" bindtap="goMedicineInventory">{{medInventory && medInventory.id ? '修改库存' : '记录库存'}}</view>
+    </view>
+
+    <!-- 删除：药品 / 复诊 / 库存都能删（2026-10-26 补齐后两者，见 edit.js deleteSpec） -->
+    <view class="delete-row" wx:if="{{mode === 'edit' && id && (type === 'medicine' || type === 'visit' || type === 'inventory')}}">
+      <view class="delete-row__btn" bindtap="onDelete">删除{{type === 'medicine' ? '这个药' : (type === 'visit' ? '这条复诊' : '这条库存')}}</view>
+    </view>
+
+    <view class="footer">
+      <view class="footer__btn footer__btn--ghost" bindtap="onBack">取消</view>
+      <view class="footer__btn footer__btn--main {{busy ? 'footer__btn--busy' : ''}}" bindtap="onSave">保存</view>
+    </view>
+  </block>
+
+  <!-- 识药结果：逐条人工勾选，不自动全选、不自动保存 -->
+  <view wx:if="{{recogOpen}}" class="modal" catchtouchmove="noop">
+    <view class="modal__mask" bindtap="onCloseRecog"></view>
+    <view class="modal__panel">
+      <view class="modal__title">认出来的药，请逐条核对</view>
+      <view wx:if="{{recogSource === 'mock'}}" class="modal__notice">{{recogNotice}}</view>
+      <view class="recog-list">
+        <view class="recog-item {{recogChecked[i] ? 'recog-item--on' : ''}}" wx:for="{{recogItems}}" wx:key="name" data-index="{{index}}" bindtap="onToggleRecogItem">
+          <view class="recog-item__check">{{recogChecked[index] ? '✓' : ''}}</view>
+          <view class="recog-item__main">
+            <view class="recog-item__name">{{item.name}}</view>
+            <view class="recog-item__spec">{{item.spec || '规格未识别'}}</view>
+          </view>
+          <view class="recog-item__conf">{{Math.round(item.confidence * 100)}}%</view>
+        </view>
+      </view>
+      <view class="modal__btns">
+        <view class="modal__btn modal__btn--ghost" bindtap="onCloseRecog">取消</view>
+        <view class="modal__btn modal__btn--main" bindtap="onApplyRecog">填入表单</view>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,89 @@
+<view class="page">
+  <!-- 读不到 ≠ 没有通知：失败亮横幅 + 重试（t1 F10） -->
+  <notice-banner
+    wx:if="{{netError}}"
+    content="网络不太好，没读到通知与额度"
+    level="warn"
+    action-text="再试一次"
+    bind:action="onRetryNet"
+  />
+
+  <notice-banner
+    wx:if="{{bannerVisible}}"
+    content="通知会在小程序内高亮提醒，同时通过微信订阅消息发送到家人微信"
+    level="warn"
+    closable="{{true}}"
+    bind:close="onBannerClose"
+  />
+
+  <view class="card" wx:if="{{quota}}">
+    <view class="card__title">今日通知额度</view>
+    <view class="quota">
+      <view class="quota__num">{{quota.remaining}}<text class="quota__total"> / {{quota.total}}</text></view>
+      <view class="quota__desc">今日剩余可用次数，次日 0 点恢复</view>
+      <view class="quota__bar"><view class="quota__bar-in" style="width: {{quota.percent}}%"></view></view>
+    </view>
+  </view>
+
+  <view class="card" wx:if="{{elderName}}">
+    <view class="card__title">关键药即时通知</view>
+    <view class="setting-row">
+      <view class="setting-row__body">
+        <view class="setting-row__title">{{elderName}} 的关键药漏服即时提醒</view>
+        <view class="setting-row__desc">每日最多 {{settings.keyMedDailyLimit}} 条，超出后顺延</view>
+      </view>
+      <switch checked="{{settings.keyMedInstant}}" color="#0A7A3D" disabled="{{saving}}" bindchange="onToggleKeyMed" />
+    </view>
+  </view>
+
+  <!-- 微信提醒：真实推送通道的开关。以前只写在横幅里、页面上没有任何入口，
+       用户找不到地方开，只能等"新建用药计划"时被顺带问一次。 -->
+  <view class="card" wx:if="{{elderName}}">
+    <view class="card__title">微信提醒</view>
+    <view class="setting-row">
+      <view class="setting-row__body">
+        <view class="setting-row__title">通过微信订阅消息提醒</view>
+        <view class="setting-row__desc">当前状态：{{wxSubText || '读取中'}}</view>
+        <view class="setting-row__desc">微信规定一次订阅只能发一条，到点提醒后会再问你一次</view>
+      </view>
+      <view
+        class="link"
+        bindtap="onSubscribe"
+      >{{subBusy ? '请求中…' : '开启'}}</view>
+    </view>
+  </view>
+
+  <view class="card" wx:if="{{elderName}}">
+    <view class="card__title">短信兜底通道</view>
+    <view class="setting-row">
+      <view class="setting-row__body">
+        <view class="setting-row__title">关键药漏服短信兜底</view>
+        <view class="setting-row__desc">当前状态：{{smsText || '加载中'}}</view>
+        <view class="setting-row__desc">开关在「我的 → 隐私与授权」里逐项管理</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card__title row-between-title">
+      <text>最近通知</text>
+      <view class="link" bindtap="onReadAll">全部标为已读</view>
+    </view>
+    <!-- 单条可点：标为已读，并带到该处理的地方（库存→库存页 / 复诊→档案页 / 漏服·提醒→用药页） -->
+    <view id="notify-{{item.id}}" class="notify-line {{focusId === item.id ? 'notify-line--focus' : ''}}" wx:for="{{notifies}}" wx:key="id" data-id="{{item.id}}" bindtap="onTapNotify" hover-class="notify-line--hover">
+      <view class="notify-line__head">
+        <view class="notify-line__badge notify-line__badge--{{item.type}}">{{item.typeText}}</view>
+        <view class="notify-line__title">{{item.title}}</view>
+        <view class="notify-line__unread" wx:if="{{!item.read}}"></view>
+      </view>
+      <view class="notify-line__content">{{item.content}}</view>
+      <view class="notify-line__time">{{item.timeText}}<text class="notify-line__hint" wx:if="{{!item.read}}">  · 点一下去处理</text></view>
+      <!-- 这条通知有没有用：F-F05 子女通知有效率的标记入口（catchtap 防止冒泡到整行的标为已读） -->
+      <view class="mark-row">
+        <view class="mark {{item.handled === 'useful' ? 'mark--on' : ''}}" data-id="{{item.id}}" data-handled="useful" catchtap="onMark">有用</view>
+        <view class="mark {{item.handled === 'useless' ? 'mark--on' : ''}}" data-id="{{item.id}}" data-handled="useless" catchtap="onMark">没用</view>
+      </view>
+    </view>
+    <view class="empty-line" wx:if="{{!notifies.length && !loading && !netError}}">暂无通知</view>
+  </view>
+</view>

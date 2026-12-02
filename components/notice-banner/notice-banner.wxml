@@ -1,0 +1,22 @@
+<view class="notice-banner notice-banner--{{level}}" aria-role="alert">
+  <view class="notice-banner__bar" aria-hidden="true"></view>
+  <view class="notice-banner__content">{{content}}</view>
+  <view
+    wx:if="{{actionText}}"
+    class="notice-banner__action"
+    bindtap="onAction"
+    hover-class="notice-banner__action--hover"
+    aria-role="button"
+    aria-label="{{actionText}}"
+  >{{actionText}}</view>
+  <view
+    wx:if="{{closable}}"
+    class="notice-banner__close"
+    bindtap="onClose"
+    hover-class="notice-banner__close--hover"
+    aria-role="button"
+    aria-label="关闭"
+  >
+    <text class="notice-banner__close-icon">✕</text>
+  </view>
+</view>

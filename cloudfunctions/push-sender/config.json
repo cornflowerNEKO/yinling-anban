@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "openapi": []
+  },
+  "triggers": [
+    {
+      "name": "push-send-2min",
+      "type": "timer",
+      "config": "0 */2 * * * * *"
+    }
+  ]
+}

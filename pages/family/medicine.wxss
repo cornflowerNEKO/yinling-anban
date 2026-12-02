@@ -1,0 +1,282 @@
+/* pages/family/medicine —— 设计⑤：正文 ≥32rpx、关键信息 ≥40rpx、热区 ≥88rpx */
+.page {
+  padding-bottom: 48rpx;
+}
+
+/* tab 切换没有系统转场，补一层淡入（keyframes 在 app.wxss，四个 tab 页共用） */
+.page > .page-head,
+.page > .card,
+.page > .stats,
+.page > .add-btn,
+.page > .empty {
+  animation: rise-in var(--dur-slow) var(--ease-out) both;
+}
+
+.page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--gap-md);
+}
+
+.page-head__title {
+  flex: 1;
+  min-width: 0;
+  font-size: 44rpx;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+/* 头部右侧两个入口：「库存管理」次要样式 + 「＋ 添加药品」主样式 */
+.page-head__actions {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+
+.page-head__add {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: var(--touch-min);
+  padding-left: var(--gap-sm);
+  font-size: var(--size-text-md);
+  color: var(--color-primary);
+}
+
+/* 次要入口：描边胶囊，和主入口区分开，避免两个都像主按钮 */
+.page-head__add--ghost {
+  margin-right: var(--gap-sm);
+  padding: 0 24rpx;
+  border: 3rpx solid var(--color-primary);
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+}
+
+/* ===== 统计条三格 ===== */
+.stats {
+  display: flex;
+  margin-bottom: var(--gap-md);
+  padding: var(--gap-md) 0;
+  border-radius: var(--radius-lg);
+  background-color: var(--color-card);
+  box-shadow: var(--shadow-card);
+}
+
+.stats__item {
+  position: relative;
+  flex: 1;
+  text-align: center;
+}
+
+.stats__item + .stats__item::before {
+  content: '';
+  position: absolute;
+  top: 8rpx;
+  bottom: 8rpx;
+  left: 0;
+  width: 1rpx;
+  background-color: var(--color-border);
+}
+
+.stats__num {
+  font-size: 48rpx;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.stats__num--warn {
+  color: var(--color-warning-text);
+}
+
+.stats__label {
+  margin-top: 4rpx;
+  font-size: var(--size-text-md);
+  color: var(--color-text-secondary);
+}
+
+/* ===== 药品卡 ===== */
+/* .card--hover（按压变浅绿底）已上移到 app.wxss：它是 profile 页也在用的公共类，
+   留在页面级会导致「有的页生效、有的页按下去没反应」。 */
+
+.med {
+  display: flex;
+  align-items: flex-start;
+}
+
+.med__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 84rpx;
+  height: 84rpx;
+  border-radius: var(--radius-md);
+  background-color: var(--color-chip-bg);
+  font-size: 40rpx;
+}
+
+.med__body {
+  flex: 1;
+  min-width: 0;
+  margin-left: var(--gap-md);
+}
+
+.med__name {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.med__name-text {
+  font-size: var(--size-text-lg);
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.med__tag {
+  margin-left: var(--gap-sm);
+  padding: 4rpx 16rpx;
+  border-radius: var(--radius-sm);
+  font-size: var(--size-text-md);
+  font-weight: 600;
+}
+
+.med__tag--low {
+  background-color: var(--color-warning-bg);
+  color: var(--color-warning-text);
+}
+
+.med__tag--exp {
+  background-color: var(--color-chip-bg);
+  color: var(--color-primary);
+}
+
+.med__tag--danger {
+  background-color: var(--color-warning-bg);
+  color: var(--color-danger-deep);
+}
+
+.med__tag--plain {
+  background-color: var(--color-fill-muted);
+  color: var(--color-text-secondary);
+}
+
+.med__spec {
+  margin-top: 6rpx;
+  font-size: var(--size-text-md);
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+
+/* ===== 给谁吃 =====
+   家庭药箱里每味药都要回答「这药给谁吃」：有人吃用主色，一行小字；
+   还没分配（eaters 为空）用次级色 —— 是「待分配」，不是错误，所以不用红/警示色。 */
+.med__eaters {
+  margin-top: 2rpx;
+  font-size: var(--size-text-md);
+  line-height: 1.6;
+  color: var(--color-primary);
+}
+
+.med__eaters--empty {
+  color: var(--color-text-secondary);
+}
+
+/* 余量进度条：基准是 lowThreshold（低于它就提醒），条越短越接近提醒线 */
+.stock-bar {
+  margin-top: var(--gap-sm);
+  height: 16rpx;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-fill-muted);
+  overflow: hidden;
+}
+
+.stock-bar__fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-primary-vivid);
+}
+
+.stock-bar__fill--low {
+  background-color: var(--color-warning-accent);
+}
+
+.stock-num {
+  margin-top: 8rpx;
+  font-size: var(--size-text-md);
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+
+.stock-num__strong {
+  font-size: var(--size-text-lg);
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.stock-num__strong--low {
+  color: var(--color-danger-deep);
+}
+
+.med__foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: var(--touch-min);
+  margin-top: 8rpx;
+  font-size: var(--size-text-md);
+  color: var(--color-primary);
+}
+
+/* ===== 底部主按钮：添加药品（原扫码按钮的位置与视觉规格）=====
+   圆角按设计稿 .btn-main{border-radius:999px} 用胶囊（t3 F25）=====
+   底部主按钮：全宽、胶囊角、白字压在 --color-primary 上（对比度 5.24:1）、热区 ≥88rpx。
+   用 view 而非 button：button 在小程序里默认带边框与点击态，需要额外重置。 */
+.add-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: var(--touch-min);
+  margin: var(--gap-md) 0 0;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-primary);
+  color: #ffffff;
+  font-size: var(--size-text-lg);
+  font-weight: 700;
+  box-shadow: 0 8rpx 20rpx rgba(23, 105, 79, 0.18);
+  transition: transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+}
+
+/* 药盒照片缩略图（2026-10-14）：有 photo 时显示药盒照，没有才用 emoji 兜底图标；尺寸与 .med__icon 一致 */
+.med__img {
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: 16rpx;
+  background: #F2FAF6;
+  flex-shrink: 0;
+}
+
+/* 没有档案时的提示条（2026-11-03）：药箱照常展示，只挂一条说明 + 建档入口 */
+.no-elder-tip {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+.no-elder-tip__text {
+  flex: 1;
+  min-width: 0;
+  /* 适老化：正文不小于 32rpx（结构检查会拦） */
+  font-size: 32rpx;
+  line-height: 1.5;
+  color: var(--text-secondary, #6b7280);
+}
+.no-elder-tip__btn {
+  flex: none;
+  padding: 12rpx 24rpx;
+  border-radius: 999rpx;
+  font-size: 32rpx;
+  color: var(--brand, #2f7d5d);
+  background: var(--brand-weak, rgba(47, 125, 93, 0.1));
+}

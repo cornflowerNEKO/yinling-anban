@@ -1,0 +1,568 @@
+/* pages/family/edit —— 家人端表单页（正文 ≥32rpx、热区 ≥88rpx、对比度 ≥4.5:1） */
+page {
+  --p: #1E7A5F;
+  --ink: #1F3B32;
+  --ink-2: #5F7A70;
+  --line: #E3F0EA;
+  --bg: #F2FAF6;
+  --card: #FFFFFF;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-size: 32rpx;
+}
+
+.page {
+  min-height: 100vh;
+  padding: 24rpx 24rpx 160rpx;
+}
+
+.card {
+  margin-bottom: 24rpx;
+  padding: 28rpx 32rpx;
+  border-radius: 24rpx;
+  background-color: var(--card);
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.04);
+}
+
+.card__title {
+  margin-bottom: 16rpx;
+  font-size: 34rpx;
+  font-weight: 700;
+}
+
+.hint {
+  margin-left: 8rpx;
+  font-size: var(--size-text-md);
+  font-weight: 400;
+  color: #5a6066;
+}
+
+.required {
+  margin-left: 8rpx;
+  font-size: var(--size-text-md);
+  color: #B91C1C;
+}
+
+.form-row {
+  margin-bottom: 24rpx;
+}
+
+.form-row__label {
+  margin-bottom: 8rpx;
+  font-size: 32rpx;
+  line-height: 1.6;
+}
+
+.form-input {
+  min-height: 88rpx;
+  padding: 0 24rpx;
+  border: 2rpx solid var(--line);
+  border-radius: 16rpx;
+  font-size: 34rpx;
+  box-sizing: border-box;
+}
+
+.form-input--mt {
+  margin-top: 16rpx;
+}
+
+.form-textarea {
+  width: 100%;
+  min-height: 160rpx;
+  margin-top: 16rpx;
+  padding: 20rpx 24rpx;
+  border: 2rpx solid var(--line);
+  border-radius: 16rpx;
+  font-size: 32rpx;
+  line-height: 1.7;
+  box-sizing: border-box;
+}
+
+.picker {
+  min-height: 88rpx;
+  display: flex;
+  align-items: center;
+  padding: 0 24rpx;
+  border: 2rpx solid var(--line);
+  border-radius: 16rpx;
+  font-size: 34rpx;
+}
+
+.picker--placeholder {
+  color: #5a6066;
+}
+
+.chip-group {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.chip-group--mt {
+  margin-top: 16rpx;
+}
+
+.chip {
+  min-height: 88rpx;
+  display: flex;
+  align-items: center;
+  margin: 0 16rpx 16rpx 0;
+  padding: 0 28rpx;
+  border: 2rpx solid var(--line);
+  border-radius: 44rpx;
+  font-size: 32rpx;
+  box-sizing: border-box;
+}
+
+.chip--on {
+  border-color: var(--p);
+  background-color: #EAF6EF;
+  color: #0A5C33;
+}
+
+.switch-row {
+  display: flex;
+  align-items: center;
+  min-height: 88rpx;
+}
+
+.switch {
+  position: relative;
+  width: 96rpx;
+  height: 56rpx;
+  margin-right: 20rpx;
+  border-radius: 28rpx;
+  background-color: #dcdee2;
+  transition: background-color 0.2s;
+}
+
+.switch--on {
+  background-color: var(--p);
+}
+
+.switch__dot {
+  position: absolute;
+  top: 4rpx;
+  left: 4rpx;
+  width: 48rpx;
+  height: 48rpx;
+  border-radius: 50%;
+  background-color: #FFFFFF;
+  transition: left 0.2s;
+}
+
+.switch--on .switch__dot {
+  left: 44rpx;
+}
+
+.switch-row__text {
+  font-size: 32rpx;
+}
+
+.inline-row {
+  display: flex;
+  align-items: center;
+  margin-top: 8rpx;
+}
+
+.inline-row__input {
+  flex: 1;
+}
+
+.inline-row__btn {
+  min-width: 140rpx;
+  min-height: 88rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 16rpx;
+  border-radius: 16rpx;
+  background-color: var(--p);
+  color: #FFFFFF;
+  font-size: 32rpx;
+}
+
+.readonly {
+  margin-top: 8rpx;
+  font-size: 32rpx;
+  line-height: 1.7;
+  color: var(--ink-2);
+}
+
+.audit {
+  padding: 16rpx 0;
+  border-top: 2rpx solid var(--line);
+}
+
+.audit__head {
+  font-size: var(--size-text-md);
+  color: #5a6066;
+}
+
+.audit__body {
+  margin-top: 6rpx;
+  font-size: 32rpx;
+  line-height: 1.7;
+}
+
+.footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  /* 不用 env(safe-area-inset-bottom)：小程序 wxss 不支持 env()，写了直接编译失败。
+     底部留白用固定值兜（iPhone 刘海屏会稍紧一点，但比编译不过强）。 */
+  padding: 16rpx 24rpx 48rpx;
+  background-color: var(--card);
+  box-shadow: 0 -4rpx 16rpx rgba(0, 0, 0, 0.05);
+}
+
+.footer__btn {
+  flex: 1;
+  min-height: 96rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 8rpx;
+  border-radius: 20rpx;
+  font-size: 40rpx;
+  font-weight: 600;
+}
+
+.footer__btn--ghost {
+  border: 3rpx solid var(--p);
+  color: var(--p);
+}
+
+.footer__btn--main {
+  background-color: var(--p);
+  color: #FFFFFF;
+}
+
+.footer__btn--busy {
+  opacity: 0.6;
+}
+
+.blocked {
+  padding: 64rpx 40rpx;
+  border-radius: 24rpx;
+  background-color: var(--card);
+}
+
+.blocked__title {
+  font-size: 38rpx;
+  font-weight: 700;
+}
+
+.blocked__text {
+  margin-top: 16rpx;
+  font-size: 32rpx;
+  line-height: 1.7;
+  color: var(--ink-2);
+}
+
+.blocked__btn {
+  min-height: 96rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 32rpx;
+  border-radius: 20rpx;
+  background-color: var(--p);
+  color: #FFFFFF;
+  font-size: 40rpx;
+}
+
+/* 删除入口：热区 ≥88rpx，白字配 --danger #B91C1C（6.47:1） */
+.delete-row {
+  margin: 24rpx 0 8rpx;
+  text-align: center;
+}
+
+.delete-row__btn {
+  min-height: 88rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2rpx solid #B91C1C;
+  border-radius: 20rpx;
+  color: #B91C1C;
+  font-size: 34rpx;
+}
+
+
+/* ============ 拍照识别 / 图片（2026-10-14）============ */
+/* 老人端热区 ≥88rpx、正文 ≥32rpx 的口径同样适用于这些新控件 */
+.ai-row {
+  display: flex;
+  align-items: center;
+  gap: 32rpx;
+  padding: 32rpx 32rpx 32rpx;
+}
+.ai-row__btn {
+  min-height: 88rpx;
+  padding: 0 32rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 32rpx;
+  background: var(--p);
+  color: #FFFFFF;
+  font-size: 32rpx;
+  font-weight: 600;
+}
+.ai-row__btn--busy {
+  opacity: 0.6;
+}
+.ai-row__tip {
+  flex: 1;
+  font-size: 32rpx;
+  color: var(--ink-2);
+  line-height: 1.4;
+}
+
+.photo-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 32rpx;
+  padding: 32rpx 32rpx 32rpx;
+}
+.photo-row__label {
+  width: 180rpx;
+  flex-shrink: 0;
+  font-size: 32rpx;
+  color: var(--ink);
+  line-height: 1.5;
+}
+.photo-row__label .hint {
+  display: block;
+  font-size: 32rpx;
+  color: var(--ink-2);
+}
+.photo-row__body {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 32rpx;
+}
+.photo-row__img {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 32rpx;
+  background: var(--bg);
+  flex-shrink: 0;
+}
+.photo-row__img--round {
+  border-radius: 50%;
+}
+.photo-row__actions {
+  display: flex;
+  gap: 32rpx;
+  flex-wrap: wrap;
+}
+.photo-row__btn {
+  min-height: 72rpx;
+  padding: 0 32rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 32rpx;
+  border: 32rpx solid var(--line);
+  background: var(--card);
+  color: var(--p);
+  font-size: 32rpx;
+}
+.photo-row__btn--ghost {
+  color: var(--ink-2);
+}
+
+/* 识药结果弹层 */
+.modal {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 100;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.modal__mask {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: rgba(31, 59, 50, 0.5);
+}
+.modal__panel {
+  position: relative;
+  width: 100%;
+  max-height: 80vh;
+  overflow-y: auto;
+  background: var(--card);
+  border-radius: 32rpx 32rpx 0 0;
+  padding: 32rpx 32rpx 64rpx;
+}
+.modal__title {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 32rpx;
+}
+.modal__notice {
+  font-size: 32rpx;
+  color: #A9721B;
+  background: #FDF6E9;
+  border-radius: 32rpx;
+  padding: 32rpx;
+  margin-bottom: 32rpx;
+  line-height: 1.5;
+}
+.recog-item {
+  display: flex;
+  align-items: center;
+  gap: 32rpx;
+  padding: 32rpx 32rpx;
+  border-radius: 32rpx;
+  border: 32rpx solid var(--line);
+  margin-bottom: 32rpx;
+  min-height: 88rpx;
+}
+.recog-item--on {
+  border-color: var(--p);
+  background: var(--bg);
+}
+.recog-item__check {
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 50%;
+  border: 32rpx solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32rpx;
+  color: #FFFFFF;
+  flex-shrink: 0;
+}
+.recog-item--on .recog-item__check {
+  background: var(--p);
+  border-color: var(--p);
+}
+.recog-item__main {
+  flex: 1;
+  min-width: 0;
+}
+.recog-item__name {
+  font-size: 32rpx;
+  color: var(--ink);
+  font-weight: 500;
+}
+.recog-item__spec {
+  font-size: 32rpx;
+  color: var(--ink-2);
+  margin-top: 32rpx;
+}
+.recog-item__conf {
+  font-size: 32rpx;
+  color: var(--ink-2);
+  flex-shrink: 0;
+}
+.modal__btns {
+  display: flex;
+  gap: 32rpx;
+  margin-top: 32rpx;
+}
+.modal__btn {
+  flex: 1;
+  min-height: 88rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 32rpx;
+  font-size: 32rpx;
+}
+.modal__btn--ghost {
+  border: 32rpx solid var(--line);
+  color: var(--ink-2);
+}
+.modal__btn--main {
+  background: var(--p);
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+/* 凭证图行（病史/医嘱）：比头像/药盒照更紧凑，不抢表单主次 */
+.photo-row--compact {
+  padding: 32rpx 0 0;
+}
+.photo-row--compact .photo-row__label {
+  width: 150rpx;
+  font-size: 32rpx;
+}
+.photo-row--compact .photo-row__img {
+  width: 104rpx;
+  height: 104rpx;
+}
+.photo-row--compact .photo-row__btn {
+  min-height: 72rpx;
+  font-size: 32rpx;
+}
+
+/* F-A03 字段级用途标注：小字、次要色，紧贴字段下方（字号不得低于 32rpx，适老化下限） */
+.field-usage {
+  margin-top: 8rpx;
+  font-size: 32rpx;
+  line-height: 1.5;
+  color: var(--color-text-muted, #6b7c76);
+}
+
+/* 紧急联系人行（2026-10-29）：姓名 + 电话 + 删除，一行放得下，热区 ≥88rpx */
+.contact-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-top: 16rpx;
+}
+.contact-row__name {
+  flex: 0 0 200rpx;
+}
+.contact-row__phone {
+  flex: 1;
+}
+.contact-row__del {
+  flex: 0 0 auto;
+  padding: 0 20rpx;
+  min-height: var(--touch-min);
+  line-height: var(--touch-min);
+  color: var(--color-danger-deep);
+  font-size: var(--size-text-md);
+}
+.contact-add {
+  margin-top: 20rpx;
+  min-height: var(--touch-min);
+  line-height: var(--touch-min);
+  text-align: center;
+  border: 2rpx dashed var(--color-primary);
+  border-radius: 16rpx;
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+/* 药品页里的库存卡片（2026-11-02）：一行数字 + 一行说明 + 一个按钮 */
+.inv-card__main {
+  margin-top: 12rpx;
+  font-size: var(--size-text-xl);
+  font-weight: 700;
+  color: var(--color-text);
+}
+.inv-card__sub {
+  margin-top: 6rpx;
+  font-size: var(--size-text-md);
+  color: var(--color-text-muted);
+  line-height: 1.6;
+}
+.inv-card__btn {
+  margin-top: 20rpx;
+}

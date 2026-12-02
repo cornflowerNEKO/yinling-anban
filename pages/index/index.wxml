@@ -1,0 +1,5 @@
+<!-- pages/index/index —— 首页渲染入口：首页 = 子女端首页（见 child-home.wxml）。
+     role === 'elder' 时 onShow 会 redirectTo /pages/elder/today，本页不再渲染老人视图。 -->
+<view class="page">
+  <include src="../../includes/child-home.wxml" />
+</view>

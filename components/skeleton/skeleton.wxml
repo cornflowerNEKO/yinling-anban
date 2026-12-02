@@ -1,0 +1,97 @@
+<!-- components/skeleton —— 首屏骨架屏（只占位，不放任何真实数据）
+     读屏软件跳过整块（aria-hidden）：骨架是纯视觉的"正在加载"表达，
+     把一串无意义的空块念出来对老人更吵。
+     注意：三个变体都**不画页头**（问候语 / 日期 / 页标题在页面里始终渲染），
+     只画"数据到位后才会出现"的那部分，否则加载中会出现两套页头。 -->
+<view class="sk" aria-hidden="true">
+  <!-- 子女端首页：家人头像行 + 进度卡 + 两格数据 + 四宫格 + 动态卡 -->
+  <block wx:if="{{variant === 'home'}}">
+    <view class="sk__fams">
+      <view class="sk__fam" wx:for="{{[1, 2, 3, 4]}}" wx:key="*this">
+        <view class="sk__circle sk__circle--lg"></view>
+        <view class="sk__bar sk__bar--tiny" style="width: 64%"></view>
+      </view>
+    </view>
+
+    <view class="sk__card">
+      <view class="sk__row">
+        <view class="sk__circle sk__circle--ring"></view>
+        <view class="sk__row-body">
+          <view class="sk__bar sk__bar--title" style="width: 58%"></view>
+          <view class="sk__bar sk__bar--line" style="width: 78%"></view>
+        </view>
+      </view>
+    </view>
+
+    <view class="sk__duo">
+      <view class="sk__tile">
+        <view class="sk__bar sk__bar--tiny" style="width: 70%"></view>
+        <view class="sk__bar sk__bar--value" style="width: 44%"></view>
+      </view>
+      <view class="sk__tile">
+        <view class="sk__bar sk__bar--tiny" style="width: 62%"></view>
+        <view class="sk__bar sk__bar--value" style="width: 52%"></view>
+      </view>
+    </view>
+
+    <view class="sk__grid">
+      <view class="sk__grid-item" wx:for="{{[1, 2, 3, 4]}}" wx:key="*this">
+        <view class="sk__circle sk__circle--sm"></view>
+        <view class="sk__bar sk__bar--tiny" style="width: 72%"></view>
+      </view>
+    </view>
+
+    <view class="sk__card">
+      <view class="sk__bar sk__bar--title" style="width: 32%"></view>
+      <view class="sk__bar sk__bar--line" style="width: 92%"></view>
+      <view class="sk__bar sk__bar--line" style="width: 74%"></view>
+    </view>
+  </block>
+
+  <!-- 老人端今日用药 / 子女端用药计划：都是「进度卡 + 时段卡」的形状 -->
+  <block wx:elif="{{variant === 'today'}}">
+    <view class="sk__card">
+      <view class="sk__row">
+        <view class="sk__circle sk__circle--ring"></view>
+        <view class="sk__row-body">
+          <view class="sk__bar sk__bar--title" style="width: 62%"></view>
+          <view class="sk__bar sk__bar--line" style="width: 84%"></view>
+        </view>
+      </view>
+    </view>
+
+    <view class="sk__card" wx:for="{{[1, 2]}}" wx:key="*this">
+      <view class="sk__bar sk__bar--pill" style="width: 34%"></view>
+      <view class="sk__bar sk__bar--med" style="width: 72%; margin-top: 24rpx"></view>
+      <view class="sk__bar sk__bar--med" style="width: 48%"></view>
+      <view class="sk__btns">
+        <view class="sk__btn"></view>
+        <view class="sk__btn"></view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 子女端用药计划 -->
+  <block wx:else>
+    <view class="sk__card">
+      <view class="sk__row">
+        <view class="sk__circle sk__circle--ring"></view>
+        <view class="sk__row-body">
+          <view class="sk__bar sk__bar--title" style="width: 56%"></view>
+          <view class="sk__bar sk__bar--line" style="width: 76%"></view>
+        </view>
+      </view>
+      <view class="sk__bar sk__bar--track"></view>
+    </view>
+
+    <view class="sk__card" wx:for="{{[1, 2]}}" wx:key="*this">
+      <view class="sk__row">
+        <view class="sk__bar sk__bar--pill" style="width: 22%"></view>
+        <view class="sk__row-body">
+          <view class="sk__bar sk__bar--med" style="width: 66%"></view>
+          <view class="sk__bar sk__bar--line" style="width: 44%"></view>
+        </view>
+      </view>
+    </view>
+  </block>
+</view>

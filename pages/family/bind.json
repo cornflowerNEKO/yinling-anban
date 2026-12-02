@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "代建家人档案",
+  "usingComponents": {
+    "big-button": "/components/big-button/big-button",
+    "notice-banner": "/components/notice-banner/notice-banner"
+  }
+}

@@ -1,0 +1,101 @@
+/* pages/consent/brand.wxss —— 品牌页（设计稿⑦）
+   适老化硬指标：正文 ≥32rpx、关键信息 ≥40rpx、点击热区 ≥88rpx。 */
+.brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.brand-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 220rpx;
+  height: 220rpx;
+  border: 8rpx solid var(--color-primary);
+  border-radius: 50%;
+  background-color: var(--color-card);
+  box-shadow: var(--shadow-card);
+}
+
+.brand-logo__glyph {
+  font-size: 88rpx;
+  line-height: 1;
+}
+
+.brand-name {
+  margin-top: var(--gap-lg);
+  font-size: 52rpx;
+  font-weight: 800;
+  letter-spacing: 16rpx;
+  color: var(--color-primary-dark);
+}
+
+.brand-en {
+  margin-top: 8rpx;
+  font-size: var(--size-text-md);
+  letter-spacing: 6rpx;
+  color: var(--color-text-muted);
+}
+
+.brand-slogan {
+  margin-top: var(--gap-md);
+  font-size: 36rpx;
+  letter-spacing: 6rpx;
+  color: var(--color-text-secondary);
+}
+
+.brand-intro {
+  margin-top: var(--gap-md);
+  font-size: var(--size-text-md);
+  line-height: 1.8;
+  color: var(--color-text);
+}
+
+.brand-intro__line {
+  display: block;
+  color: var(--color-text-secondary);
+}
+
+.feature-row {
+  display: flex;
+  width: 100%;
+  margin-top: var(--gap-lg);
+}
+
+.feature {
+  flex: 1;
+  min-width: 0;
+  min-height: 176rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--gap-sm) 8rpx;
+  border: 2rpx solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-card);
+  box-shadow: var(--shadow-card);
+}
+
+.feature + .feature {
+  margin-left: var(--gap-sm);
+}
+
+.feature__icon {
+  font-size: 48rpx;
+  line-height: 1.2;
+}
+
+.feature__text {
+  margin-top: 8rpx;
+  font-size: var(--size-text-md);
+  color: var(--color-text-secondary);
+}
+
+.brand-version {
+  margin-top: var(--gap-lg);
+  font-size: var(--size-text-md);
+  color: var(--color-text-muted);
+}

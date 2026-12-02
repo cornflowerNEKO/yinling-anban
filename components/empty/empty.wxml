@@ -1,0 +1,7 @@
+<view class="empty">
+  <view class="empty__icon empty__icon--glyph" wx:if="{{icon}}">{{icon}}</view>
+  <view class="empty__icon" wx:else></view>
+  <view class="empty__text">{{text}}</view>
+  <view class="empty__tip" wx:if="{{tip}}">{{tip}}</view>
+  <view class="empty__action" wx:if="{{actionText}}" bindtap="onAction">{{actionText}}</view>
+</view>

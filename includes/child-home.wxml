@@ -1,0 +1,159 @@
+<!-- pages/index/child-home.wxml —— 子女端首页（设计稿②）：
+     问候 + 端切换胶囊 → 老人切换胶囊 → 今日用药进度 → 低库存告警 → 数据行 → 四宫格
+     → 免责声明 → 家里动态。首页各块只显示真实读到的数据，读不到就说读不到。 -->
+    <!-- 网络异常：不要把「没读到」显示成「还没有家人档案」 -->
+    <notice-banner
+      wx:if="{{netError}}"
+      content="网络不太好，没读到最新数据"
+      level="warn"
+      action-text="再试一次"
+      bind:action="onRetryNet"
+    />
+
+    <view class="greet">
+      <view class="greet__text">
+        <view class="greet__hi">{{greeting}}</view>
+        <!-- 设计稿②原句：「今天由你守护妈妈的用药」（t3 F14）——「妈妈」换成档案里的真实称呼 -->
+        <!-- 游客态单独一句：不催、不拦，先告诉他"能看什么"（审核口径：先进来浏览，再自主登录） -->
+        <view class="greet__sub" wx:if="{{guest}}">先看看能做什么，想用时再登录</view>
+        <view class="greet__sub" wx:elif="{{elders.length}}">今天由你守护{{currentElderName}}的用药</view>
+        <view class="greet__sub" wx:else>先帮家人建立档案，就能开始用药提醒</view>
+      </view>
+      <!-- 端切换 = 一键切换（设计稿②右上角胶囊 + 登录页「一键切换」文案，t3 F11）。
+           游客态不显示：它需要身份才能切，留着只会点了没反应。 -->
+      <view class="mode-switch" wx:if="{{!guest}}" bindtap="onSwitchToElder" aria-role="button" aria-label="切换到老人端" hover-class="is-pressed" hover-stay-time="80">
+        <text class="mode-switch__avatar">👨‍👩‍👧</text>
+        <text class="mode-switch__text">子女端</text>
+        <text class="mode-switch__arrows">⇄</text>
+      </view>
+    </view>
+
+    <!-- 游客态卡片（2026-10-20 审核驳回整改）。
+         为什么长这样：官方整改建议第 1 条是「用户进入小程序，应当提供用户体验浏览小程序内容
+         功能，不得在未体验任何功能页面时即弹窗要求用户授权登录」。
+         所以这张卡**不是遮罩、不是弹窗**，就是页面里的一张卡 —— 页面结构、底栏、四个功能入口
+         都照常出现，用户可以先点、先看；点下去由各入口自己引导登录（见 index.js 的 goLogin）。
+         登录按钮只出现在这里，由用户自己点。 -->
+    <view class="card guest" wx:if="{{guest}}">
+      <view class="guest__title">帮家人记得吃药，从一份档案开始</view>
+      <view class="guest__desc">这个小程序能做的事，都写在下面。看完想用了，再登录也不迟。</view>
+      <view class="guest__list">
+        <view class="guest__row"><text class="guest__ico">📋</text><text class="guest__txt">健康档案：病情、过敏、医嘱、复诊，一处看全</text></view>
+        <view class="guest__row"><text class="guest__ico">💊</text><text class="guest__txt">药品库存：还剩几盒，快吃完了提前提醒</text></view>
+        <view class="guest__row"><text class="guest__ico">⏰</text><text class="guest__txt">用药提醒：该吃什么、吃没吃，一目了然</text></view>
+        <view class="guest__row"><text class="guest__ico">👨‍👩‍👧</text><text class="guest__txt">全家一起看：子女端、老人端，同一份档案</text></view>
+      </view>
+      <button class="btn btn--primary btn--block guest__cta" bindtap="goLogin" hover-class="is-sunken" hover-stay-time="80">微信一键登录</button>
+      <!-- 主动说清"拿到什么、不拿什么"：驳回意见点的就是这块，写明白比藏着强 -->
+      <view class="guest__note">登录只用来把档案存到你自己的账号下：不读取手机号，也不强制授权头像。</view>
+      <view class="guest__brand" bindtap="goBrand" aria-role="button" aria-label="了解银龄安伴" hover-class="is-pressed" hover-stay-time="80">了解银龄安伴 ›</view>
+    </view>
+
+    <!-- 首屏骨架：只有「第一次进、手里还没有任何数据」时才出现。
+         二次进入有快照（index.js 的 homeSnapshot）会直接渲染真数据，
+         下拉刷新与静默刷新也不亮骨架 —— 骨架只治"空白等"，不该变成"闪一下"。 -->
+    <skeleton wx:if="{{loading && !elders.length}}" variant="home" />
+
+    <!-- 老人切换（设计稿②：圆形头像 + 下方称呼，t3 F10）。
+         头像里是档案真实称呼的第一个字，不按性别编 emoji。 -->
+    <view class="fam-row" wx:if="{{elders.length}}">
+      <view
+        class="fam {{item.id === currentElderId ? 'fam--on' : ''}}"
+        wx:for="{{elders}}"
+        wx:key="id"
+        data-id="{{item.id}}"
+        bindtap="onSelectElder"
+        hover-class="is-sunken"
+        hover-stay-time="80"
+      >
+        <view class="fam__avatar">{{item.avatarText}}</view>
+        <view class="fam__name">{{item.name}}</view>
+      </view>
+      <view class="fam fam--add" bindtap="goAdd" hover-class="is-sunken" hover-stay-time="80">
+        <view class="fam__avatar fam__avatar--add">＋</view>
+        <view class="fam__name">添加</view>
+      </view>
+    </view>
+
+    <!-- 整张进度卡都可点（热区从 88rpx 的小胶囊扩到整卡）：老人/中老年用户点卡片比点小字容易得多。
+         「去确认」用 catchtap，避免冒泡到卡片再跳一次。 -->
+    <view class="card" wx:if="{{elders.length}}" bindtap="goPlan" hover-class="is-sunken" hover-stay-time="80">
+      <view class="progress-head">
+        <view class="progress-ring" style="{{ringStyle}}">
+          <view class="progress-ring__num">{{ringText}}</view>
+        </view>
+        <view class="progress-text">
+          <view class="progress-text__title">{{currentElderName}}今日用药</view>
+          <view class="progress-text__sub">{{progressSub}}</view>
+        </view>
+        <view class="progress-go" catchtap="goPlan" hover-class="is-pressed" hover-stay-time="80">去确认 ›</view>
+      </view>
+    </view>
+
+    <view class="alert-row" wx:if="{{lowStockVisible}}" bindtap="goMedicine" hover-class="is-sunken" hover-stay-time="80">
+      <text class="alert-row__icon">⚠️</text>
+      <text class="alert-row__text">{{lowStockText}}</text>
+      <text class="alert-row__go">去处理</text>
+    </view>
+
+    <view class="vital-row" wx:if="{{elders.length}}" bindtap="goProfile">
+      <view class="vital" hover-class="is-sunken" hover-stay-time="80">
+        <view class="vital__label">本周用药完成率</view>
+        <view class="vital__value">{{weekRateText}}</view>
+        <view class="vital__sub">{{weekSampleText}}</view>
+      </view>
+      <view class="vital" hover-class="is-sunken" hover-stay-time="80">
+        <view class="vital__label">下次复诊</view>
+        <view class="vital__value vital__value--sm">{{nextVisitText}}</view>
+        <view class="vital__sub">{{nextVisitSub}}</view>
+      </view>
+    </view>
+
+    <view class="quick" wx:if="{{elders.length || guest}}">
+      <view class="quick__item" bindtap="goProfile" hover-class="is-sunken" hover-stay-time="80">
+        <text class="quick__icon">📋</text>
+        <text class="quick__label">健康档案</text>
+      </view>
+      <view class="quick__item" bindtap="goMedicine" hover-class="is-sunken" hover-stay-time="80">
+        <text class="quick__icon">💊</text>
+        <text class="quick__label">药品管理</text>
+        <text class="quick__badge" wx:if="{{lowStockCount}}">{{lowStockCount}} 缺药</text>
+      </view>
+      <view class="quick__item" bindtap="goPlan" hover-class="is-sunken" hover-stay-time="80">
+        <text class="quick__icon">⏰</text>
+        <text class="quick__label">用药计划</text>
+      </view>
+      <view class="quick__item" bindtap="goProfile" hover-class="is-sunken" hover-stay-time="80">
+        <text class="quick__icon">📅</text>
+        <text class="quick__label">复诊提醒</text>
+        <text class="quick__badge" wx:if="{{nextVisitDaysText}}">{{nextVisitDaysText}}</text>
+      </view>
+    </view>
+
+    <view class="compliance-note">ℹ️ 小程序不提供血压 / 血糖测量功能，测量请使用家用血压计、血糖仪，测量结果可在「健康档案」中手动登记备查。</view>
+
+    <view class="card" wx:if="{{elders.length}}">
+      <view class="dynamic-title">
+        <text class="dynamic-title__dot"></text>
+        <text class="dynamic-title__text">家里动态</text>
+        <!-- 设计稿②的右上「全部 ›」（t3 F16）：不挂死链，跳到「用药」栏看今天的全部记录 -->
+        <text class="dynamic-title__all" bindtap="goPlan" aria-role="button" aria-label="查看全部动态" hover-class="is-pressed" hover-stay-time="80">全部 ›</text>
+      </view>
+      <view class="dynamic-item" wx:for="{{dynamicList}}" wx:key="id">{{item.text}}</view>
+      <view class="dynamic-empty" wx:if="{{!dynamicList.length}}">今天还没有确认的服药记录</view>
+    </view>
+
+    <view class="card" wx:elif="{{!loading && !netError && !guest}}">
+      <empty
+        text="{{erased ? '档案已被家人删除' : '还没有家人档案'}}"
+        tip="{{erased ? '家人删除了这份档案；如需重新使用，可以再建一次' : '帮家人建立档案，就能开始用药提醒'}}"
+        action-text="添加家人"
+        bind:action="goAdd"
+      />
+    </view>
+
+    <big-button wx:if="{{!elders.length && !loading && !guest}}" text="添加家人" type="primary" bind:tap="goAdd" />
+
+    <!-- 原先这里有一张「我的 · 身份切换与设置」卡：2026-10-18 用户要求把「我的」
+         提到 tabBar 最右一栏（与其他微信小程序一致），首页不再重复放入口。
+         身份切换仍有两个入口：本页右上角的「子女端 ⇄」，以及 tabBar 的「我的」。 -->

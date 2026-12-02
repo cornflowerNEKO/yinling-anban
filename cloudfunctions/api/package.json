@@ -1,0 +1,10 @@
+{
+  "name": "yinling-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "银龄安伴 云端 API 统一入口（云函数形态，复用 cloud/app.js 的路由与鉴权）",
+  "main": "index.js",
+  "dependencies": {
+    "@cloudbase/node-sdk": "^3.10.0"
+  }
+}

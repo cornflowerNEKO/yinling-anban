@@ -1,0 +1,44 @@
+# 云托管构建时排除（构建上下文是仓库根目录，这层过滤避免把敏感文件送进镜像）
+# 注意：Dockerfile 里已经逐目录 COPY 了，这里是**第二道保险**——
+# 万一以后有人改成 COPY . .，密钥和本地数据也不会被打包。
+
+# 依赖
+node_modules
+**/node_modules
+
+# ⚠️ 密钥与本地数据（最重要的一条）
+backend/ai-config.json
+backend/data
+
+# 本地后端与工具（云托管跑的是 cloud/server.js，不需要这些）
+backend/server.js
+backend/smoke-http.js
+backend/dashboard.html
+tools
+cloudfunctions
+.githooks
+
+# 小程序端（云托管只跑后端）
+pages
+components
+assets
+styles
+app.js
+app.json
+app.wxss
+sitemap.json
+project.config.json
+project.private.config.json
+
+# 设计与文档
+design
+docs
+*.md
+
+# 版本控制与工作区产物
+.git
+.gitignore
+.workbuddy
+.agent-teams
+.watchignore
+.wxss

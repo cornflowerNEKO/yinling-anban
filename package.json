@@ -1,0 +1,22 @@
+{
+  "name": "yinling-anban",
+  "version": "1.0.0",
+  "private": true,
+  "description": "银龄安伴 - 老人用药提醒小程序（仅用于云函数依赖管理，小程序本身零运行时依赖）",
+  "scripts": {
+    "check": "python tools/check-structure.py",
+    "smoke": "node tools/smoke-test.js",
+    "cloud:smoke": "node cloud/handlers.test.js",
+    "page:smoke": "node tools/page-smoke.js",
+    "metrics:verify": "node tools/metrics-recompute.js",
+    "pack:check": "node tools/check-upload-pack.js",
+    "verify": "npm run smoke && npm run cloud:smoke && npm run page:smoke && npm run metrics:verify && npm run check && npm run pack:check",
+    "server": "node backend/server.js",
+    "server:lan": "node -e \"process.env.HOST='0.0.0.0';require('./backend/server.js')\"",
+    "server:smoke": "node backend/smoke-http.js",
+    "hooks:install": "git config core.hooksPath .githooks",
+    "cloud:install": "node tools/install-cloud-deps.js",
+    "cloud:lock": "node tools/install-cloud-deps.js --package-lock-only",
+    "cloud:clean": "node tools/install-cloud-deps.js --clean"
+  }
+}

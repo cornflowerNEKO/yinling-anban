@@ -1,0 +1,9 @@
+<!-- components/elder-head —— 老人端页头：应用名 + 端切换（设计《完整原型》:162-166） -->
+<view class="ehead">
+  <view class="ehead__app">银龄安伴</view>
+  <view class="ehead__switch" bindtap="onSwitchToChild" aria-role="button" aria-label="切换子女端" hover-class="is-sunken" hover-stay-time="80">
+    <text class="ehead__avatar">👵</text>
+    <text class="ehead__text">老人端</text>
+    <text class="ehead__arrows">⇄</text>
+  </view>
+</view>

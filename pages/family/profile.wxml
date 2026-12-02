@@ -1,0 +1,215 @@
+<!-- pages/family/profile —— 设计④「基本信息档案」：慢性病 / 过敏史 / 医嘱 / 饮食注意 / 复诊安排（tabBar 页，不画底栏） -->
+<view class="page">
+  <!-- 读不到 ≠ 没有档案：失败时横幅 + 重试，空状态不许顶上来（t1 F6） -->
+  <notice-banner
+    wx:if="{{netError}}"
+    content="网络不太好，没读到这份档案"
+    level="warn"
+    action-text="再试一次"
+    bind:action="onRetryNet"
+  />
+
+  <block wx:if="{{elder}}">
+    <view class="page-head">
+      <view class="page-head__title">{{elder.name}}的健康档案</view>
+      <view class="page-head__ops">
+        <view class="page-head__op" bindtap="onInviteFamily" hover-class="is-pressed" hover-stay-time="80">邀请家人</view>
+        <view class="page-head__op page-head__op--ghost" data-type="elder" data-id="{{elder.id}}" bindtap="goEdit" hover-class="is-pressed" hover-stay-time="80">编辑</view>
+      </view>
+    </view>
+
+    <!-- 邀请家人：**显眼入口**，点开进独立页面生成 6 位号码（pages/mine/invite）。
+         2026-10-15 用户要求：生成邀请码要有自己的页面 —— 原来这里是页内弹窗，
+         而且真正生成码的能力还只藏在页头小字里，家人看不出这是个功能。
+         有效期 10 分钟与后端 PAIR_TTL_MS 同一口径。 -->
+    <view class="invite-entry" bindtap="onInviteFamily" hover-class="is-sunken" hover-stay-time="80">
+      <view class="invite-entry__label">邀请家人加入</view>
+      <view class="invite-entry__value">生成 10 分钟有效的 6 位号码</view>
+      <view class="invite-entry__arrow">›</view>
+    </view>
+
+    <!-- 老人照片：在 edit 页上传后这里显示；没传时整块隐藏（不画空框） -->
+    <view class="card profile-photo" wx:if="{{elder.photo}}">
+      <image class="profile-photo__img" src="data:image/jpeg;base64,{{elder.photo}}" mode="aspectFill" />
+      <view class="profile-photo__meta">
+        <view class="profile-photo__name">{{elder.name}}</view>
+        <view class="profile-photo__sub">{{elder.relation}} · {{elder.birthYear}}年生</view>
+      </view>
+    </view>
+
+    <!-- 紧急联系人（2026-10-29）：老人端「打给家人」用的就是这一位 -->
+    <view class="card" wx:if="{{elder.contacts && elder.contacts.length}}">
+      <view class="card-head">
+        <view class="card-head__title"><view class="card-head__dot"></view>紧急联系人</view>
+        <view class="card-head__add" hover-class="is-pressed" hover-stay-time="80" data-type="elder" data-id="{{elder.id}}" bindtap="goEdit">＋ 修改</view>
+      </view>
+      <view class="contact-item" wx:for="{{elder.contacts}}" wx:key="phone">
+        <view class="contact-item__name">{{item.name}}</view>
+        <view class="contact-item__phone">{{item.phone}}</view>
+        <view class="contact-item__call" data-phone="{{item.phone}}" data-name="{{item.name}}" bindtap="onCallContact" hover-class="is-pressed" hover-stay-time="80">拨打</view>
+      </view>
+      <view class="field-usage">老人端「打给家人」默认拨第一位。</view>
+    </view>
+
+    <view class="card">
+      <view class="card-head">
+        <view class="card-head__title"><view class="card-head__dot"></view>慢性病</view>
+        <view class="card-head__add" hover-class="is-pressed" hover-stay-time="80" data-type="elder" data-id="{{elder.id}}" bindtap="goEdit">＋ 添加</view>
+      </view>
+      <view class="tag-row" wx:if="{{elder.diseaseList.length}}">
+        <view class="tag" wx:for="{{elder.diseaseList}}" wx:key="*this">{{item}}</view>
+      </view>
+      <view class="empty-line" wx:else>还没录入慢性病，点「＋ 添加」补上</view>
+      <!-- 病史凭证图：医生写的原文，比家属转述更可信；点开可看大图 -->
+      <view wx:if="{{elder.evDisease}}" class="evi" bindtap="onPreviewEvidence" data-kind="disease">
+        <image class="evi__img" src="data:image/jpeg;base64,{{elder.evDisease}}" mode="aspectFill" />
+        <view class="evi__meta">
+          <view class="evi__label">病史凭证</view>
+          <view class="evi__hint">病历 / 诊断证明 · 点开看大图</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="card-head">
+        <view class="card-head__title"><view class="card-head__dot card-head__dot--warn"></view>过敏史</view>
+        <view class="card-head__add" hover-class="is-pressed" hover-stay-time="80" data-type="elder" data-id="{{elder.id}}" bindtap="goEdit">＋ 添加</view>
+      </view>
+      <view class="tag-row" wx:if="{{elder.allergyList.length}}">
+        <view class="tag tag--warn" wx:for="{{elder.allergyList}}" wx:key="*this">{{item}} ⚠</view>
+      </view>
+      <view class="empty-line" wx:else>还没录入过敏史，点「＋ 添加」补上</view>
+      <!-- 过敏凭证图：过敏原化验单（建档/编辑页都能拍，这里必须能看到，否则"拍了等于丢"） -->
+      <view wx:if="{{elder.evAllergy}}" class="evi" bindtap="onPreviewEvidence" data-kind="allergy">
+        <image class="evi__img" src="data:image/jpeg;base64,{{elder.evAllergy}}" mode="aspectFill" />
+        <view class="evi__meta">
+          <view class="evi__label">过敏凭证</view>
+          <view class="evi__hint">过敏原化验单 · 点开看大图</view>
+        </view>
+      </view>
+      <view class="note-bar note-bar--warn">过敏药品已在用药计划中自动拦截，开药时请主动告知医生。</view>
+    </view>
+
+    <view class="card">
+      <view class="card-head">
+        <view class="card-head__title"><view class="card-head__dot"></view>医嘱</view>
+        <view class="card-head__add" hover-class="is-pressed" hover-stay-time="80" data-type="elder" data-id="{{elder.id}}" bindtap="goEdit">✎ 编辑</view>
+      </view>
+      <view class="tag-row" wx:if="{{elder.hasAdviceTags}}">
+        <view class="tag" wx:for="{{elder.adviceTags}}" wx:key="*this">{{item}}</view>
+      </view>
+      <view class="quote" wx:if="{{elder.hasAdviceText}}">
+        <view class="quote__label">医生原话</view>
+        <view class="quote__text">{{elder.adviceText}}</view>
+      </view>
+      <view class="empty-line" wx:if="{{!elder.hasAdviceTags && !elder.hasAdviceText}}">还没录入医嘱，点「✎ 编辑」补上</view>
+      <!-- 医嘱凭证图：处方单/出院小结原文 -->
+      <view wx:if="{{elder.evAdvice}}" class="evi" bindtap="onPreviewEvidence" data-kind="advice">
+        <image class="evi__img" src="data:image/jpeg;base64,{{elder.evAdvice}}" mode="aspectFill" />
+        <view class="evi__meta">
+          <view class="evi__label">医嘱凭证</view>
+          <view class="evi__hint">处方单 / 出院小结 · 点开看大图</view>
+        </view>
+      </view>
+      <view class="quote__source">医嘱来源：{{adviceSourceText}}</view>
+    </view>
+
+    <view class="card">
+      <view class="card-head">
+        <view class="card-head__title"><view class="card-head__dot"></view>饮食注意</view>
+        <view class="card-head__add" hover-class="is-pressed" hover-stay-time="80" data-type="elder" data-id="{{elder.id}}" bindtap="goEdit">＋ 添加</view>
+      </view>
+      <view class="tag-row" wx:if="{{elder.hasDietTaboo}}">
+        <view class="tag" wx:for="{{elder.dietTaboo}}" wx:key="*this">{{item}}</view>
+      </view>
+      <view class="note-bar" wx:if="{{elder.hasDietTabooNote}}">{{elder.dietTabooNoteText}}</view>
+      <view class="empty-line" wx:if="{{!elder.hasDietTaboo && !elder.hasDietTabooNote}}">还没录入饮食注意，点「＋ 添加」补上</view>
+    </view>
+
+    <view class="card">
+      <view class="card-head">
+        <view class="card-head__title"><view class="card-head__dot"></view>复诊安排</view>
+        <view class="card-head__add" hover-class="is-pressed" hover-stay-time="80" data-type="visit" bindtap="goEdit">＋ 添加</view>
+      </view>
+      <view
+        class="visit"
+        wx:for="{{visits}}"
+        wx:key="id"
+        data-type="visit"
+        data-id="{{item.id}}"
+        bindtap="goEdit"
+        hover-class="visit--hover"
+      >
+        <view class="visit__cal">
+          <view class="visit__month">{{item.monthText}}</view>
+          <view class="visit__day">{{item.dayText}}</view>
+        </view>
+        <view class="visit__info">
+          <view class="visit__title">{{item.title}} · {{item.typeText}}</view>
+          <view class="visit__meta">{{item.hospital}} · {{item.timeText}}</view>
+          <view class="visit__note" wx:if="{{item.note}}">{{item.note}}</view>
+        </view>
+        <view class="visit__days {{item.daysOver ? 'visit__days--over' : ''}}" wx:if="{{item.daysText}}">{{item.daysText}}</view>
+      </view>
+      <view class="empty-line" wx:if="{{!visits.length}}">还没有复诊安排，点「＋ 添加」记一次</view>
+    </view>
+
+    <!-- 过期药品：库存告警里最要紧的一类，留在档案页顶部 -->
+    <view class="card card--warn" wx:if="{{expiredInventories.length}}">
+      <view class="card-head">
+        <view class="card-head__title"><view class="card-head__dot card-head__dot--warn"></view>过期药品</view>
+        <view class="card-head__add" hover-class="is-pressed" hover-stay-time="80" bindtap="goInventory">查看库存 ›</view>
+      </view>
+      <view
+        class="med-line"
+        wx:for="{{expiredInventories}}"
+        wx:key="id"
+        data-type="inventory"
+        data-id="{{item.id}}"
+        bindtap="goEdit"
+        hover-class="med-line--hover"
+      >
+        <view class="med-line__name">{{item.medicineName}}</view>
+        <view class="med-line__meta">有效期至 {{item.expiredText}}</view>
+        <view class="expired-tip">这盒药可能已经到期了，请与医生或药师确认还能不能吃。</view>
+      </view>
+    </view>
+
+    <!-- 库存管理入口：余量、低库存、临期一屏看全（原先只能逐个药点「盘点余量」） -->
+    <view class="card" bindtap="goInventory" hover-class="card--hover">
+      <view class="card-head">
+        <view class="card-head__title"><view class="card-head__dot"></view>库存管理</view>
+        <view class="card-head__add" hover-class="is-pressed" hover-stay-time="80">去看看 ›</view>
+      </view>
+      <view class="note-bar">查看每种药还剩多少、哪些快用完、哪些快到期，并可直接加减余量。</view>
+    </view>
+
+    <big-button text="通知设置" type="primary" bind:tap="goNotify" />
+
+    <view class="danger-row">
+      <view class="danger-row__btn" bindtap="goDeleteElder" hover-class="is-sunken" hover-stay-time="80">删除这份档案</view>
+    </view>
+
+    <view class="compliance-note">档案内容由家人录入，银龄安伴只做整理与提醒，不提供诊断、处方和用药调整建议。</view>
+  </block>
+
+  <!-- 未登录（2026-10-20 审核整改）：这里不是墙，是"这一栏要登录才有的内容"。
+       页面头部、右上角入口都照常显示，用户想用就点这个按钮，登录页可以返回。 -->
+  <view class="card" wx:elif="{{!loading && !netError}}">
+    <empty
+      text="{{guest ? '登录后查看健康档案' : '还没有家人档案'}}"
+      tip="{{guest ? '档案存在你自己的账号下，换个手机也还在' : '建档后可在这里查看完整信息'}}"
+      action-text="{{guest ? '微信一键登录' : '去建档'}}"
+      bind:action="onEmptyAction"
+    />
+  </view>
+
+    <!-- 凭证图大图预览 -->
+    <view wx:if="{{evPreviewOpen}}" class="ev-preview" catchtouchmove="noop">
+      <view class="ev-preview__mask" bindtap="onCloseEvPreview"></view>
+      <image class="ev-preview__img" src="data:image/jpeg;base64,{{evPreviewSrc}}" mode="aspectFit" />
+      <view class="ev-preview__bar">
+        <view class="ev-preview__close" bindtap="onCloseEvPreview">关闭</view>
+      </view>
+    </view>
+</view>

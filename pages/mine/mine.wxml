@@ -1,0 +1,138 @@
+<!-- pages/mine/mine —— 我的：身份切换（F-F01）、通知/AI 与数据入口、隐私与授权、数据与关于 -->
+<view class="page">
+  <view class="hero">
+    <!-- 头像：微信官方 chooseAvatar 按钮（wx.getUserProfile 已废弃，官方要求改用 open-type 组件）
+     结构说明：外层 .hero__avatar 负责**尺寸与圆形**，内层 button 只负责点击与系统能力。
+     原因：<button> 自带 display:block + width:100% 的框架默认样式，真机上压不住，
+     直接把尺寸写在 button 上会变成横向椭圆（用户实测）。
+     官方限制：button 内只能放 text/image，不能嵌 view，故图片放在 button 内层。 -->
+    <view class="hero__avatar">
+      <button class="hero__avatar-btn" open-type="chooseAvatar" bind:chooseavatar="onChooseAvatar">
+        <!-- button 内只能放 text/image（嵌套 view 会编译报错）-->
+        <!-- 判空用 avatarSrc 而非 userInfo.avatarUrl：历史数据里存的是已失效的
+             微信临时路径（avatarSrcOf 会把它当空），否则会渲染出一张空白图 -->
+        <image class="hero__avatar-img" wx:if="{{avatarSrc}}" src="{{avatarSrc}}" mode="aspectFill" />
+        <text class="hero__avatar-text" wx:else>{{logged ? '已' : '未'}}</text>
+      </button>
+    </view>
+    <view class="hero__body">
+      <block wx:if="{{logged}}">
+        <!-- 昵称：官方 nickname 输入框，失焦即存 -->
+        <input class="hero__name" type="nickname" placeholder="点我设置昵称"
+               value="{{userInfo.nickName}}" bind:blur="onNicknameBlur" bindinput="onNicknameInput" />
+        <view class="hero__meta">已登录 · {{role === 'child' ? '子女端' : '老人端'}}</view>
+      </block>
+      <block wx:else>
+        <view class="hero__name">未登录</view>
+        <view class="hero__meta">登录后可同步你的数据</view>
+      </block>
+    </view>
+  </view>
+
+  <!-- 身份切换只保留下面「当前身份」那两个胶囊：
+       hero 里原有一个「切到老人端 ⇄」按钮，与它功能重复，
+       且它的长文案会把昵称栏挤成竖排单字（用户反馈）。 -->
+
+  <view class="section-title">当前身份</view>
+  <view class="card">
+    <view class="chip-row">
+      <view class="chip {{role === 'child' ? 'chip--on' : ''}}" data-role="child" bindtap="onSwitchRole" hover-class="is-pressed" hover-stay-time="80">子女端</view>
+      <view class="chip {{role === 'elder' ? 'chip--on' : ''}}" data-role="elder" bindtap="onSwitchRole" hover-class="is-pressed" hover-stay-time="80">老人端</view>
+    </view>
+    <!-- 原有一行「老人端只有今日用药、拍照识药、语音问答与紧急求助，没有任何编辑入口」，
+         那是给开发者看的产品功能清单，用户点一下就切换了、不需要读说明书。 -->
+  </view>
+
+  <view class="actions">
+    <button class="btn btn--block" wx:if="{{!logged}}" bindtap="onLogin">微信一键登录</button>
+    <block wx:else>
+      <!-- 只留「退出登录」：原有一行「点头像可换头像…（自动保存，换设备不丢）」，
+           那是写给开发者看的技术说明，用户不需要知道数据存哪儿。 -->
+      <button class="btn btn--plain btn--block" bindtap="onLogout">退出登录</button>
+    </block>
+  </view>
+
+  <view class="card">
+    <!-- 「更改个人信息」也独立成页（pages/mine/userinfo，2026-10-15 用户要求：
+         与「生成邀请码」「加入家庭」保持一致，页内面板看不出是个功能）。
+         换头像**只能**由 open-type="chooseAvatar" 的按钮触发，
+         且属隐私接口 —— 未同意《用户隐私保护指引》里的「微信昵称、头像」时会被静默拒绝。 -->
+    <view class="menu" hover-class="is-pressed" hover-stay-time="80" bindtap="goUserInfo">
+      <view class="menu__label">更改个人信息</view>
+      <view class="menu__value">头像与昵称</view>
+      <view class="menu__arrow">›</view>
+    </view>
+    <view class="menu" hover-class="is-pressed" hover-stay-time="80" bindtap="goNotify">
+      <view class="menu__label">通知设置</view>
+      <view class="menu__value">额度与即时提醒</view>
+      <view class="menu__arrow">›</view>
+    </view>
+    <view class="menu" hover-class="is-pressed" hover-stay-time="80" bindtap="goInvite">
+      <view class="menu__label">生成邀请码</view>
+      <view class="menu__value">给家人一个 10 分钟有效的号码</view>
+      <view class="menu__arrow">›</view>
+    </view>
+    <view class="menu" hover-class="is-pressed" hover-stay-time="80" bindtap="goJoin">
+      <view class="menu__label">加入家庭</view>
+      <view class="menu__value">输入家人给的 6 位号码</view>
+      <view class="menu__arrow">›</view>
+    </view>
+    <view class="menu" hover-class="is-pressed" hover-stay-time="80" bindtap="goAiSettings">
+      <view class="menu__label">AI 与数据</view>
+      <view class="menu__value">AI 在帮您做什么、资料提供给了谁</view>
+      <view class="menu__arrow">›</view>
+    </view>
+    <view class="menu" hover-class="is-pressed" hover-stay-time="80" bindtap="goPrivacy">
+      <view class="menu__label">隐私与授权</view>
+      <view class="menu__value">逐项同意 / 可撤回</view>
+      <view class="menu__arrow">›</view>
+    </view>
+    <view class="menu" hover-class="is-pressed" hover-stay-time="80" bindtap="goErase">
+      <view class="menu__label">删除我的全部数据</view>
+      <view class="menu__value">需二次确认</view>
+      <view class="menu__arrow">›</view>
+    </view>
+    <view class="menu" hover-class="is-pressed" hover-stay-time="80" bindtap="goBrand">
+      <view class="menu__label">关于银龄安伴</view>
+      <view class="menu__value">品牌页</view>
+      <view class="menu__arrow">›</view>
+    </view>
+    <view class="menu" bindtap="goNotify" hover-class="is-pressed" hover-stay-time="80">
+      <view class="menu__label">消息通知</view>
+      <view class="menu__badge" wx:if="{{unreadCount}}">{{unreadCount}} 条未读</view>
+      <view class="menu__arrow">›</view>
+    </view>
+
+    <view class="menu menu--last" bindtap="onClearStorage" hover-class="is-pressed" hover-stay-time="80">
+      <view class="menu__label">清空本地缓存</view>
+      <!-- 原 {{storageKeys.length}} 项 是把本地存储条目数暴露给用户（内部实现细节）。
+           保留「清空本地缓存」这个用户功能，但不再展示条目数。 -->
+      <view class="menu__arrow">›</view>
+    </view>
+  </view>
+
+  <!-- T7（策划书 11.2 固定字符串，逐字、常驻、不允许折叠） -->
+  <view class="compliance-note">请按医生说的吃，别自己增减。不舒服就找家人或去医院。</view>
+
+  <!-- 版本号：只给用户看的版本，不带环境名/是否 mock —— 那些是工程细节，
+       "MOCK 数据 / 真实接口"这类字眼不该出现在用户界面上（2026-10-12 清理） -->
+  <!-- 测试工具（隐藏）：连点 5 次版本号出现；只走现有接口造数据，可一键清理 -->
+  <view class="card" wx:if="{{devTools}}">
+    <view class="card__title">测试工具</view>
+    <view class="dev-tip">仅用于自测：造「测试阿姨」「测试叔叔」两位家人 + 3 种药（每种都记了库存：一种低库存、一种临期、一种已过期）+ 2 天后复诊 + 紧急联系人 + 一条今天的服药记录。</view>
+    <view class="dev-btns">
+      <view class="dev-btn dev-btn--primary" bindtap="onSeedDemo" hover-class="is-sunken" hover-stay-time="80">造一份测试数据</view>
+      <view class="dev-btn dev-btn--ghost" bindtap="onClearDemo" hover-class="is-pressed" hover-stay-time="80">清理测试数据</view>
+    </view>
+  </view>
+
+  <view class="footer" bindtap="onVersionTap">银龄安伴 v{{version}}</view>
+
+  <!-- 「加入家庭」已改为独立页面（pages/mine/join）：原来这里是内嵌弹窗，
+       输入框混在页面流里看不出是个功能（用户反馈）。入口在菜单「加入家庭」。
+       同理「生成邀请码」也独立成页（pages/mine/invite）。 -->
+
+  <!-- 「更改个人信息」也独立成页（pages/mine/userinfo）：与「生成邀请码」「加入家庭」一致。
+       hero 里那个圆头像上的 chooseAvatar 按钮保留（隐私状态正常时它照样能用），
+       但**说明与失败原因**都在独立页里，不再挤在本页。 -->
+</view>

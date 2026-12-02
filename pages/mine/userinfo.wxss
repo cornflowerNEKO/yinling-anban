@@ -1,0 +1,137 @@
+/* pages/mine/userinfo —— 更改个人信息（适老化：正文 ≥32rpx） */
+.page {
+  padding: 24rpx 32rpx 48rpx;
+  background-color: #F2FAF6;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+.card {
+  background-color: #ffffff;
+  border-radius: 24rpx;
+  padding: 32rpx;
+  margin-bottom: 24rpx;
+}
+
+.card-title {
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #1E7A5F;
+  margin-bottom: 16rpx;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 24rpx;
+}
+
+.avatar {
+  width: 140rpx;
+  height: 140rpx;
+  border-radius: 50%;
+  flex: none;
+  background-color: #E8F5EF;
+}
+
+.avatar--ph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 48rpx;
+  color: #1E7A5F;
+}
+
+.hint {
+  flex: 1;
+  min-width: 0;
+  margin-left: 20rpx;
+  font-size: 32rpx;
+  line-height: 1.5;
+  color: #5F7A70;
+}
+
+.ph {
+  color: #9BB0A8;
+}
+
+.err {
+  margin-top: 16rpx;
+  font-size: 32rpx;
+  line-height: 1.5;
+  color: #C0392B;
+}
+
+.btns {
+  display: flex;
+  gap: 24rpx;
+  margin-top: 8rpx;
+}
+
+.btn {
+  flex: 1;
+  min-height: 96rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16rpx;
+  font-size: 34rpx;
+}
+
+/* 换头像只有一个按钮：来源（拍照/相册）由点击后的选择框决定 */
+.btn + .btn {
+  margin-top: 20rpx;
+}
+
+/* 昵称：做成明显的输入框（描边 + 浅底） */
+.input {
+  width: 100%;
+  height: 96rpx;
+  box-sizing: border-box;
+  padding: 0 24rpx;
+  font-size: 34rpx;
+  color: #1E2B26;
+  background-color: #F2FAF6;
+  border: 2rpx solid #1E7A5F;
+  border-radius: 16rpx;
+}
+
+/* 唯一的提交按钮：与上面两块留距离，避免误触 */
+.btn--submit {
+  width: 100%;
+  margin-top: 8rpx;
+}
+
+.tip {
+  margin-top: 16rpx;
+  text-align: center;
+  font-size: 32rpx;
+  line-height: 1.5;
+  color: #5F7A70;
+}
+
+.strong {
+  color: #1E7A5F;
+  font-weight: 600;
+}
+
+.btn--primary {
+  background-color: #1E7A5F;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.btn--ghost {
+  border: 2rpx solid #CFE5DA;
+  color: #5F7A70;
+  background-color: #ffffff;
+}
+
+/* 查看《用户隐私保护指引》：官方要求同意界面旁提供查看入口 */
+.link {
+  margin-top: 16rpx;
+  text-align: center;
+  font-size: 32rpx;
+  color: #1E7A5F;
+  text-decoration: underline;
+}

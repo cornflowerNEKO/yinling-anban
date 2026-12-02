@@ -1,0 +1,493 @@
+/* pages/elder/photo —— 识别页（设计稿 page-2 识别屏）
+   颜色/圆角/间距走 styles/variables.wxss 的 token；正文 ≥32rpx、关键信息 ≥40rpx、热区 ≥88rpx。
+   白字只压在 --gradient-primary / --color-primary 上（对比度 5.24:1）。 */
+
+.page {
+  padding-bottom: 200rpx;
+}
+
+.center {
+  text-align: center;
+}
+
+/* ===== 取景框区（设计稿 .camera-hint / .viewfinder / .shoot-btn） ===== */
+.camera-hint {
+  font-size: 34rpx;
+  color: var(--color-text-secondary);
+}
+.viewfinder {
+  width: 360rpx;
+  height: 360rpx;
+  margin: var(--gap-md) auto 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 4rpx dashed var(--color-primary-light);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-fill-soft);
+  color: var(--color-text-muted);
+  font-size: 92rpx;
+}
+.viewfinder__s {
+  margin-top: var(--gap-sm);
+  font-size: var(--size-text-md);
+  color: var(--color-text-muted);
+}
+.shoot-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 420rpx;
+  min-height: 112rpx;
+  margin: var(--gap-lg) auto 0;
+  border-radius: var(--radius-md);
+  background-image: var(--gradient-primary);
+  color: #ffffff;
+  font-size: 44rpx;
+  font-weight: 800;
+  letter-spacing: 2rpx;
+}
+.album-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--touch-min);
+  margin-top: var(--gap-sm);
+  font-size: var(--size-text-md);
+  color: var(--color-primary);
+}
+
+.preview {
+  width: 100%;
+  height: 420rpx;
+  border-radius: var(--radius-lg);
+  background-color: var(--color-fill-muted);
+}
+.recognizing {
+  margin-top: var(--gap-md);
+  padding: var(--gap-md) var(--gap-lg);
+  border-radius: var(--radius-md);
+  background-color: var(--color-fill-soft);
+  font-size: 36rpx;
+  color: var(--color-text-secondary);
+}
+
+/* T4 合规话术：识别结果上方常驻（策划书 11.2 逐字） */
+.t4 {
+  margin-bottom: var(--gap-md);
+  padding: var(--gap-md) var(--gap-lg);
+  border-radius: var(--radius-md);
+  background-color: var(--color-warning-bg);
+  color: var(--color-warning-text);
+  font-size: var(--size-text-md);
+  line-height: 1.6;
+}
+
+/* 演示数据提示：候选不是真识别出来的，摆在结果上方让家人先看见。
+   用警示底色（不用主色），避免和「识别结果由 AI 给出」那条混淆。 */
+.demo-note {
+  margin-bottom: var(--gap-md);
+  padding: var(--gap-md) var(--gap-lg);
+  border: 3rpx solid var(--color-warning-accent);
+  border-radius: var(--radius-md);
+  background-color: var(--color-warning-bg);
+  color: var(--color-warning-text);
+  font-size: var(--size-text-md);
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+/* ===== 候选列表（人工逐条勾选后才入库） ===== */
+.item-list {
+  margin-bottom: var(--gap-md);
+}
+.item {
+  display: flex;
+  align-items: center;
+  min-height: 128rpx;
+  margin-bottom: var(--gap-sm);
+  padding: 20rpx var(--gap-md);
+  border: 3rpx solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-card);
+}
+.item--checked {
+  border-color: var(--color-primary-vivid);
+  background-color: var(--color-chip-bg);
+}
+.check {
+  flex: none;
+  width: 64rpx;
+  height: 64rpx;
+  margin-right: var(--gap-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3rpx solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  color: var(--color-primary);
+  font-size: 44rpx;
+}
+.item--checked .check {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary);
+  color: #ffffff;
+}
+.item-info {
+  flex: 1;
+}
+.item-name {
+  font-size: var(--size-text-lg);
+  font-weight: 700;
+  color: var(--color-text);
+}
+.item-spec {
+  margin-top: 4rpx;
+  font-size: var(--size-text-md);
+  color: var(--color-text-secondary);
+}
+.item-low {
+  margin-top: 12rpx;
+  padding: 12rpx 20rpx;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-warning-bg);
+  color: var(--color-warning-text);
+  font-size: var(--size-text-md);
+}
+
+.missed {
+  margin-bottom: var(--gap-md);
+  padding: var(--gap-lg);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-card);
+}
+.missed-title {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: var(--color-text);
+}
+.missed-text {
+  margin-top: 8rpx;
+  font-size: var(--size-text-md);
+  color: var(--color-text-secondary);
+}
+
+/* ===== 大按钮 ===== */
+.big-btn {
+  min-height: 112rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: var(--gap-md);
+  border-radius: var(--radius-md);
+  font-size: var(--size-text-lg);
+  font-weight: 800;
+}
+.big-btn--primary {
+  background-image: var(--gradient-primary);
+  color: #ffffff;
+}
+.big-btn--ghost {
+  border: 3rpx solid var(--color-primary);
+  background-color: var(--color-card);
+  color: var(--color-primary);
+}
+.big-btn--disabled {
+  background-color: var(--color-fill-muted);
+  color: var(--color-text-muted);
+}
+
+/* 次级动作（重拍）：不占大按钮的视觉重量，热区仍按适老化下限 88rpx */
+.retake-link {
+  min-height: var(--touch-min);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--size-text-md);
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+.saved-card {
+  padding: var(--gap-lg);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-card);
+  text-align: center;
+}
+.saved-title {
+  font-size: 44rpx;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+.saved-count {
+  margin-top: 8rpx;
+  font-size: 36rpx;
+  color: var(--color-text);
+}
+.saved-hint {
+  margin-top: 12rpx;
+  font-size: var(--size-text-md);
+  color: var(--color-text-secondary);
+}
+.saved-actions {
+  margin-top: var(--gap-lg);
+  display: flex;
+}
+.saved-actions .big-btn {
+  flex: 1;
+  margin-bottom: 0;
+  margin-right: 8rpx;
+}
+.saved-actions .retake-link {
+  flex: 1;
+  margin-left: 8rpx;
+}
+
+/* ===== 问问这药（一问一答） ===== */
+.qa {
+  display: flex;
+  flex-direction: column;
+}
+.qa__q {
+  align-self: flex-end;
+  max-width: 82%;
+  padding: 20rpx var(--gap-md);
+  border-radius: var(--radius-md);
+  border-bottom-right-radius: var(--radius-sm);
+  background-image: var(--gradient-primary);
+  color: #ffffff;
+  font-size: 34rpx;
+  line-height: 1.5;
+}
+.qa__a {
+  align-self: flex-start;
+  max-width: 82%;
+  margin-top: var(--gap-sm);
+  padding: 20rpx var(--gap-md);
+  border-radius: var(--radius-md);
+  border-bottom-left-radius: var(--radius-sm);
+  background-color: var(--color-chip-bg);
+  color: var(--color-text);
+  font-size: 34rpx;
+  line-height: 1.6;
+}
+.qa__src {
+  margin-top: 12rpx;
+  font-size: var(--size-text-md);
+  color: var(--color-text-muted);
+}
+/* 「听一听」：老人端点击区要大（≥64rpx 高），放在回答下方而不是挤在一行里，
+   避免和免责说明争空间、也避免误触。 */
+.qa__play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 64rpx;
+  margin-top: 12rpx;
+  padding: 0 28rpx;
+  border-radius: 32rpx;
+  font-size: var(--size-text-md);
+  color: var(--color-primary);
+  background: rgba(30, 122, 95, 0.08);
+  border: 1rpx solid rgba(30, 122, 95, 0.28);
+}
+/* ===== 历史问答记录（多问几轮时翻得到）=====
+   历史在上、当前这一问在最下（紧挨输入框），新回答不会把提问挤出视线。 */
+.qa__log {
+  margin-bottom: var(--gap-sm);
+  padding-bottom: var(--gap-sm);
+  border-bottom: 2rpx dashed var(--color-border);
+}
+
+.qa__pair {
+  margin-bottom: var(--gap-md);
+}
+
+/* 历史里的气泡比当前这一问略小一点，让当前这问更突出（它才是正在关注的） */
+.qa__q--sm,
+.qa__a--sm {
+  font-size: var(--size-text-md);
+  padding: 16rpx var(--gap-sm);
+}
+
+.qa__src--sm {
+  font-size: var(--size-text-md);
+  opacity: 0.75;
+}
+
+/* ===== 打字提问（用户要求新增）=====
+   与语音页 .type-* 同一套规格：输入框 + 发送键并排。
+   放在问答记录与语音入口**下方**且不做成主按钮——老人端主路径仍是「说出来问」，
+   打字是第二条路，不与它争视觉重量。 */
+.qa__type {
+  display: flex;
+  align-items: stretch;
+  margin-top: var(--gap-sm);
+}
+
+.qa__input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--touch-min);
+  padding: 20rpx 24rpx;
+  border: 3rpx solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-fill-soft);
+  color: var(--color-text);
+  /* 老人端字号下限 32rpx；这里抬到 36rpx，太小输入框里的字看不清 */
+  font-size: 36rpx;
+  line-height: 1.5;
+}
+
+.qa__input-ph {
+  color: var(--color-text-placeholder);
+  font-size: var(--size-text-md);
+}
+
+.qa__send {
+  flex: none;
+  width: 168rpx;
+  min-height: var(--touch-min);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: var(--gap-sm);
+  border-radius: var(--radius-md);
+  font-size: var(--size-text-lg);
+  font-weight: 700;
+}
+
+/* 白字只压在 --color-primary 上（对比度 5.24:1） */
+.qa__send--on {
+  background-image: var(--gradient-primary);
+  color: #ffffff;
+}
+
+/* 不可发的态用描边而非灰块：老人看着像「还没生效」，而不是「坏了」 */
+.qa__send--off {
+  border: 3rpx solid var(--color-border);
+  background-color: var(--color-fill-soft);
+  color: var(--color-text-secondary);
+}
+
+.qa__row {
+  display: flex;
+  margin-top: var(--gap-sm);
+}
+.qa__btn {
+  flex: 1;
+  min-height: var(--touch-min);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3rpx solid var(--color-primary);
+  border-radius: var(--radius-md);
+  background-color: var(--color-card);
+  color: var(--color-primary);
+  font-size: var(--size-text-lg);
+  font-weight: 700;
+}
+/* 🎤 语音提问入口（裁定 2）：老人端零键盘，问药走「说」而不是「打字」。
+   它接的是语音页既有的「按住说话 / 点一个问题」路径，不新增能力、不承诺做不到的事。 */
+.qa__mic {
+  flex: none;
+  min-height: var(--touch-min);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: var(--gap-sm);
+  padding: 0 var(--gap-md);
+  border-radius: var(--radius-md);
+  background-image: var(--gradient-primary);
+  color: #ffffff;
+  font-size: var(--size-text-lg);
+  font-weight: 700;
+}
+
+/* ===== 语音 · 方言切换（设计《完整原型》page-2 第三张卡，t3 F13；样式与语音页一致） ===== */
+.dialect {
+  display: flex;
+}
+.dialect__btn {
+  flex: 1;
+  min-height: 108rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: var(--gap-sm);
+  border: 3rpx solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-card);
+  color: var(--color-text-muted);
+  font-size: 36rpx;
+  font-weight: 700;
+}
+.dialect__btn:last-child {
+  margin-right: 0;
+}
+.dialect__dot {
+  width: 24rpx;
+  height: 24rpx;
+  margin-right: 12rpx;
+  border-radius: 50%;
+  background-color: var(--color-primary-light);
+}
+.dialect__btn--on {
+  border-color: var(--color-primary);
+  background-color: var(--color-chip-bg);
+  color: var(--color-primary);
+}
+.dialect__btn--on .dialect__dot {
+  background-color: var(--color-primary);
+}
+
+/* 按压反馈（hover-class 见 wxml）：拍照/保存/返回这类主行动按钮必须有按下反馈，
+   只挂过渡，不动原有配色与尺寸。 */
+.shoot-btn,
+.big-btn {
+  transition: transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+}
+
+/* 空态次级入口：家里人刚把我加进来 → 手动刷新（与 pages/elder/today 的同名样式一致） */
+.join-retry {
+  margin: 8rpx 0 0;
+  padding: 16rpx 24rpx;
+  text-align: center;
+  font-size: var(--size-text-md);
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+/* 问答的"我问的是"与缩略图（2026-10-29）：先给对象，再给问题，避免指代不清 */
+.qa__subject {
+  margin-bottom: 8rpx;
+  font-size: var(--size-text-md);
+  font-weight: 700;
+  color: var(--color-primary);
+}
+.qa__thumb {
+  width: 100%;
+  height: 240rpx;
+  border-radius: 16rpx;
+  margin-bottom: 12rpx;
+  background-color: var(--color-bg-soft, #F1F6F3);
+}
+.qa__demo {
+  margin-top: 8rpx;
+  font-size: var(--size-text-sm);
+  color: var(--color-danger-deep);
+  font-weight: 700;
+}
+/* 「拍张照问它」：整行按钮，热区足够 */
+.qa__photo {
+  margin-top: 20rpx;
+  min-height: var(--touch-min);
+  line-height: var(--touch-min);
+  text-align: center;
+  border-radius: 16rpx;
+  border: 2rpx dashed var(--color-primary);
+  color: var(--color-primary);
+  font-weight: 700;
+  font-size: var(--size-text-md);
+}

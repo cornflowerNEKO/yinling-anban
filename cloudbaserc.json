@@ -1,0 +1,99 @@
+{
+  "$schema": "https://static.cloudbase.net/cli/cloudbaserc.schema.json",
+  "envId": "your-cloud-env-id",
+  "functionRoot": "cloudfunctions",
+  "_说明": "五个云函数（api / reminder-scanner / push-sender / quota-reset / inventory-visit）的部署配置。改完源码后：node tools/build-cloud-function.js（同步到 cloudfunctions/api/lib）→ tcb fn deploy --all --force。定时函数用 installDependency=true（云端装 wx-server-sdk：本地装依赖在沙箱里会因 npm 缓存不可写而失败）。密钥一律不进这里，走云库 _secrets（tools/push-secrets.js）。TZ 必须设：云函数默认 UTC，而本项目所有提醒/漏服/额度重置都按『日期 + HH:mm』算（实测云端 offsetMin 原本为 0），UTC 会让全天时间点整体偏 8 小时；/health 的 tz 字段可随时核对。",
+  "functions": [
+    {
+      "name": "api",
+      "handler": "index.main",
+      "runtime": "Nodejs18.15",
+      "timeout": 30,
+      "memorySize": 256,
+      "installDependency": true,
+      "envVariables": {
+        "APP_ENV": "prod",
+        "TCB_ENV": "your-cloud-env-id",
+        "TZ": "Asia/Shanghai"
+      }
+    },
+    {
+      "name": "quota-reset",
+      "handler": "index.main",
+      "runtime": "Nodejs20.19",
+      "timeout": 20,
+      "memorySize": 256,
+      "installDependency": true,
+      "envVariables": {
+        "TZ": "Asia/Shanghai"
+      },
+      "triggers": [
+        {
+          "name": "quota-reset-daily",
+          "type": "timer",
+          "config": "0 1 0 * * * *"
+        }
+      ]
+    },
+    {
+      "name": "reminder-scanner",
+      "handler": "index.main",
+      "runtime": "Nodejs20.19",
+      "timeout": 30,
+      "memorySize": 256,
+      "installDependency": true,
+      "envVariables": {
+        "TZ": "Asia/Shanghai"
+      },
+      "triggers": [
+        {
+          "name": "reminder-scan-5min",
+          "type": "timer",
+          "config": "0 */5 * * * * *"
+        }
+      ]
+    },
+    {
+      "name": "push-sender",
+      "handler": "index.main",
+      "runtime": "Nodejs20.19",
+      "timeout": 30,
+      "memorySize": 256,
+      "installDependency": true,
+      "envVariables": {
+        "TZ": "Asia/Shanghai"
+      },
+      "triggers": [
+        {
+          "name": "push-send-2min",
+          "type": "timer",
+          "config": "0 */2 * * * * *"
+        }
+      ]
+    },
+    {
+      "name": "inventory-visit",
+      "handler": "index.main",
+      "runtime": "Nodejs20.19",
+      "timeout": 30,
+      "memorySize": 256,
+      "installDependency": true,
+      "envVariables": {
+        "TZ": "Asia/Shanghai"
+      },
+      "triggers": [
+        {
+          "name": "inventory-visit-daily",
+          "type": "timer",
+          "config": "0 0 8 * * * *"
+        }
+      ]
+    },
+    {
+      "name": "fix-family-box",
+      "timeout": 60,
+      "handler": "index.main",
+      "installDependency": true
+    }
+  ]
+}

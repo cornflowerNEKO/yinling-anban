@@ -1,0 +1,34 @@
+<!-- pages/mine/join —— 加入家庭（输入家人给的 6 位配对码） -->
+<view class="page">
+  <view class="card">
+    <view class="card-title">加入家人的家庭</view>
+    <view class="tip">让家里人先在他自己的微信里生成一个 6 位号码：档案页「邀请家人加入」或「我的 → 生成邀请码」。
+      号码 10 分钟内有效，只能用一次。</view>
+
+    <view class="label">6 位号码</view>
+    <input
+      class="input"
+      type="number"
+      maxlength="6"
+      value="{{code}}"
+      bindinput="onInput"
+      placeholder="请输入 6 位数字"
+      placeholder-class="ph"
+    />
+
+    <view class="err" wx:if="{{err}}">{{err}}</view>
+
+    <view class="btns">
+      <view class="btn btn--ghost" bindtap="onBack">返回</view>
+      <view class="btn btn--primary" bindtap="onSubmit">{{busy ? '加入中…' : '加入'}}</view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">加入之后能看到什么</view>
+    <view class="step">· 这位老人的档案（慢病、过敏、医嘱、药品与用药时间）</view>
+    <view class="step">· 每天该吃的药与到点提醒，可以帮他确认「已吃」</view>
+    <view class="step">· 库存与复诊提醒；老人端的语音提问与紧急求助</view>
+    <view class="tip">看不到别的家庭：只有输入过号码的这份档案对你可见。</view>
+  </view>
+</view>

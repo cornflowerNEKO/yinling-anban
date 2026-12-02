@@ -1,0 +1,223 @@
+<!-- pages/elder/photo —— 拍照识药（设计《完整原型》page-2 识别屏）：
+     页头（应用名 + 端切换）→ 取景框 → 拍照识别 → 结果卡 + 问问这药 → 语音·方言切换 -->
+<view class="page">
+  <!-- 大字提示（如「请先点选要保存的药」），由 utils/tip 管理 -->
+  <notice-banner wx:if="{{tip.show}}" content="{{tip.text}}" level="{{tip.level}}" />
+
+  <elder-head />
+
+  <view class="card center">
+    <!-- 待拍：取景框 + 主按钮 -->
+    <block wx:if="{{phase === 'idle'}}">
+      <view class="camera-hint">把药品对准框内，拍一张照片</view>
+      <view class="viewfinder">💊<view class="viewfinder__s">药品 / 药盒</view></view>
+      <view class="shoot-btn" bindtap="onCamera" hover-class="is-sunken" hover-stay-time="80">📷 拍照识别</view>
+      <view class="album-link" bindtap="onAlbum">从相册选一张</view>
+    </block>
+
+    <!-- 识别中 -->
+    <block wx:elif="{{phase === 'recognizing'}}">
+      <image wx:if="{{imgPath}}" class="preview" src="{{imgPath}}" mode="aspectFit"></image>
+      <view class="recognizing">正在认药，请稍等…</view>
+    </block>
+
+    <!-- 失败：保留刚拍的照片（重试是把同一张再传一次，不是让老人重拍） -->
+    <block wx:else>
+      <image wx:if="{{imgPath}}" class="preview" src="{{imgPath}}" mode="aspectFit"></image>
+    </block>
+  </view>
+
+  <!-- 没传出去：和「没认出来」分开说，避免老人反复重拍 -->
+  <notice-banner
+    wx:if="{{phase === 'failed' && !authRevoked}}"
+    content="{{sendError || '照片没传出去，等会儿再试'}}"
+    level="warn"
+    action-text="再试一次"
+    bind:action="onRetryRecognize"
+  />
+  <!-- 健康信息授权已撤回（40301）：重试一万次也不会成功，得去重新同意（t1 F9） -->
+  <notice-banner
+    wx:if="{{authRevoked}}"
+    content="{{authText}}"
+    level="danger"
+    action-text="去隐私与授权"
+    bind:action="onGoPrivacy"
+  />
+  <view class="big-btn big-btn--ghost" wx:if="{{phase === 'failed'}}" bindtap="onReset" hover-class="is-sunken" hover-stay-time="80">重新拍一张</view>
+
+  <block wx:if="{{phase === 'done' || phase === 'saved'}}">
+    <!-- T4 合规话术：识别结果上方常驻（策划书 11.2 逐字） -->
+    <view class="t4">识别结果由 AI 给出，仅供参考；请核对药盒上的字，确认无误后再保存。</view>
+
+    <!-- 演示模式提示：这一条候选不是真识别出来的（后端没配视觉模型）。
+         必须摆在结果**上方**：让家人先知道这是演示数据，再决定要不要存进药箱。 -->
+    <view class="demo-note" wx:if="{{demoNotice}}">{{demoNotice}}</view>
+
+    <view class="item-list" wx:if="{{phase === 'done' && items.length}}">
+      <view
+        class="item {{it.checked ? 'item--checked' : ''}}"
+        wx:for="{{items}}"
+        wx:for-item="it"
+        wx:for-index="ix"
+        wx:key="uid"
+        bindtap="onToggle"
+        data-ix="{{ix}}"
+      >
+        <view class="check">{{it.checked ? '✓' : ''}}</view>
+        <view class="item-info">
+          <view class="item-name">{{it.name}}</view>
+          <view class="item-spec" wx:if="{{it.spec}}">{{it.spec}}</view>
+          <view class="item-low" wx:if="{{it.lowConf}}">这条不太确定，请核对后再保存。</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="missed" wx:if="{{phase === 'done' && missed.length}}">
+      <view class="missed-title">没认出来的</view>
+      <view class="missed-text">这几样没认出来，请让家里人在「子女端」帮您录入。</view>
+    </view>
+
+    <empty
+      wx:if="{{phase === 'done' && !items.length && !missed.length}}"
+      text="没认出来"
+      tip="请再拍一张，或让家里人帮忙录入"
+    ></empty>
+
+    <!-- 主路径只有一个：确认保存。「重拍」降级为文字链，保留逃生口但不与主按钮争视觉重量 -->
+    <block wx:if="{{phase === 'done'}}">
+      <view class="big-btn {{selectedCount ? 'big-btn--primary' : 'big-btn--disabled'}}" bindtap="onSave" hover-class="is-sunken" hover-stay-time="80">确认无误，保存到药箱</view>
+      <view class="retake-link" bindtap="onReset">拍得不清楚，重新拍一张</view>
+    </block>
+
+    <view class="saved-card" wx:if="{{phase === 'saved'}}">
+      <view class="saved-title">已保存到药箱 ✓</view>
+      <view class="saved-count">共 {{savedCount}} 种药</view>
+      <view class="saved-hint">服药时间和每次吃多少，请让家里人在子女端补充。</view>
+      <view class="saved-actions">
+        <view class="big-btn big-btn--primary" bindtap="onBack" hover-class="is-sunken" hover-stay-time="80">返回</view>
+        <view class="retake-link" bindtap="onReset">再拍一张</view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 没有可用档案：如实说（拍照仍可用，保存要家人先建档），并给两条下一步
+       （t5 F-R1：以前会把失效的「当前家人」当有效档案用，保存时才报一串看不懂的错。
+        2026-10-26 用户反馈：老人端没有档案时别只会说"没找到"，要说清"还没加入家庭"） -->
+  <!-- ① 未登录：先有身份，才谈得上被家人加进来（2026-10-28 与语音页同口径） -->
+  <empty
+    wx:if="{{noElder && needLogin}}"
+    text="还没有登录"
+    tip="用微信登录后，家里人才能把您加进来；识别出来的药要存进家人的档案里"
+    action-text="微信登录"
+    bind:action="onLogin"
+  ></empty>
+
+  <!-- ② 已登录但没有家人档案 -->
+  <empty
+    wx:if="{{noElder && !needLogin}}"
+    text="还没有加入家庭"
+    tip="请家里人在「子女端」建好档案后把您加进来；也可以输入家人给的 6 位配对码。识别出来的药会存到这家人的档案里"
+    action-text="输入配对码"
+    bind:action="onJoinFamily"
+  ></empty>
+  <view
+    class="join-retry"
+    wx:if="{{noElder && !needLogin}}"
+    bindtap="onRetryElder"
+  >家里人刚把我加进来？点这里刷新</view>
+
+  <!-- 问问这药：一问一答。
+       提问方式有两条：
+         · 🎤「说出来问」——老人端主路径，接到语音页「按住说话 / 点现成问题」
+         · ⌨ 输入框——用户要求新增（问药时常常已经知道药名，直接打字比说话快）；
+           走既有 api.ask.text，不新增接口、不新增 AI 能力。
+       两条并存：谁方便用哪个，输入框不做成主按钮，避免挤掉语音入口。
+
+       布局要点：输入框放在**问答记录下方**（不是上方）。这样每次新的回答
+       直接追加在输入框上面，视线不用往下翻去找——反过来放的话，问完还得
+       往下滑才能看到自己刚问出来的问题。 -->
+  <view class="card">
+    <view class="section-title">问问这药</view>
+    <view class="qa">
+      <!-- 历史问答（多问几轮时翻得到；最新的在最下面，紧挨输入框） -->
+      <view class="qa__log" wx:if="{{qaHistory.length}}">
+        <view class="qa__pair" wx:for="{{qaHistory}}" wx:key="index" wx:for-item="pair">
+          <view class="qa__q qa__q--sm">{{pair.q}}</view>
+          <view class="qa__a qa__a--sm">{{pair.a}}</view>
+          <view class="qa__src qa__src--sm">{{pair.fromAI ? 'AI 生成，仅供参考，不构成医疗建议' : '来自家人录入的档案'}}</view>
+          <!-- 听一听：后台开关打开且服务端配好语音合成才出现；同一键再点=停止 -->
+          <view class="qa__play" wx:if="{{speechMode === 'tts'}}" bindtap="onPlayAnswer" data-text="{{pair.a}}" data-key="h{{index}}">{{speakingKey === 'h' + index ? '🔊 停止' : '🔊 听一听'}}</view>
+        </view>
+      </view>
+
+      <!-- 当前这一问：还没问出去时只显示题干，问出来就补上答案 -->
+      <block wx:if="{{qa.answer}}">
+        <!-- 先告诉他"问的是哪个"：老人看不到前面的图/候选，只说"这个药"他不知道指哪一个 -->
+        <view class="qa__subject" wx:if="{{qa.subjectLabel}}">我问的是：{{qa.subjectLabel}}</view>
+        <image class="qa__thumb" wx:if="{{qa.photo}}" src="data:image/jpeg;base64,{{qa.photo}}" mode="aspectFill" />
+        <view class="qa__q">{{qa.question}}</view>
+        <view class="qa__a">{{qa.answer}}</view>
+        <view class="qa__demo" wx:if="{{qa.demo}}">这张照片没有被真正识别，以上仅作示例</view>
+        <view class="qa__src">{{qa.fromAI ? 'AI 生成，仅供参考，不构成医疗建议' : '来自家人录入的档案'}}</view>
+        <view class="qa__play" wx:if="{{speechMode === 'tts'}}" bindtap="onPlayAnswer" data-text="{{qa.answer}}" data-key="cur">{{speakingKey === 'cur' ? '🔊 停止' : '🔊 听一听'}}</view>
+      </block>
+      <view class="qa__q" wx:else>{{qa.question}}</view>
+
+      <view class="qa__row">
+        <view class="qa__btn" wx:if="{{!qa.answer}}" bindtap="onAskDrug">{{qa.asking ? '正在问，请稍等…' : '问一问'}}</view>
+        <view class="qa__mic" bindtap="onVoiceAsk">🎤 说出来问</view>
+      </view>
+
+      <!-- 拍一张照片问它（2026-10-29）：不只认药，包装/单据/"这是什么"都能问 -->
+      <view class="qa__photo" bindtap="onAskPhoto" hover-class="is-sunken" hover-stay-time="80">
+        📷 {{qa.asking ? '正在看照片…' : '拍张照问它（这是什么？）'}}
+      </view>
+
+      <!-- 打字提问：放在问答记录下方，新回答出现在输入框上面。
+           偏离登记（零键盘，2026-10-12 用户拍板）：老人端原为「零键盘」硬原则
+           （设计文档 §4.1 / 工程基线 §209），此处按**用户要求**保留输入框。
+           放宽后的口径：**主路径不依赖键盘** —— 相机 / 相册 / 🎤 / 点选都能完成识药与追问，
+           输入框只是可选补充，且不写 focus（不主动弹键盘）。
+           对应门禁：tools/verify-t5.js 的 V-F12-1a~d 与 V-FID-8。 -->
+      <view class="qa__type">
+        <input
+          class="qa__input"
+          value="{{qa.inputText}}"
+          bindinput="onQaInput"
+          placeholder="也可以打字问，比如：这个药饭前还是饭后吃？"
+          placeholder-class="qa__input-ph"
+          confirm-type="send"
+          bindconfirm="onQaSend"
+          disabled="{{qa.asking}}"
+        />
+        <view
+          class="qa__send {{qa.asking || !qa.inputText ? 'qa__send--off' : 'qa__send--on'}}"
+          bindtap="onQaSend"
+        >{{qa.asking ? '问着呢…' : '发送'}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 语音 · 方言切换（设计《完整原型》page-2 第三张卡）：选择结果落 storage，语音页读同一个值 -->
+  <view class="card">
+    <view class="section-title">🎤 语音 · 方言切换</view>
+    <view class="dialect">
+      <view
+        class="dialect__btn {{dialect === 'mandarin' ? 'dialect__btn--on' : ''}}"
+        data-dialect="mandarin"
+        bindtap="onDialect"
+      >
+        <view class="dialect__dot"></view>普通话
+      </view>
+      <view
+        class="dialect__btn {{dialect === 'dialect' ? 'dialect__btn--on' : ''}}"
+        data-dialect="dialect"
+        bindtap="onDialect"
+      >
+        <view class="dialect__dot"></view>方言
+      </view>
+    </view>
+  </view>
+
+  <elder-tabbar active="photo" />
+</view>

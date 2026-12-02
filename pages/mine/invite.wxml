@@ -1,0 +1,43 @@
+<!-- pages/mine/invite —— 生成邀请码（子女端） -->
+<view class="page">
+  <!-- 没有可邀请的档案：如实说，并给一条去建档的路 -->
+  <block wx:if="{{noElder}}">
+    <view class="card">
+      <view class="tip">还没有可以邀请的档案。先建一份家人的档案，再生成邀请码。</view>
+      <view class="btn btn--primary" bindtap="goCreateElder">去建档</view>
+    </view>
+  </block>
+
+  <block wx:else>
+    <view class="card">
+      <view class="card-title">邀请家人加入{{elderName ? '「' + elderName + '」' : ''}}</view>
+      <view class="tip">生成一个 6 位号码，让家人用他自己的微信打开小程序 →「我的 → 加入家庭」输入。
+        号码 <text class="strong">10 分钟内有效，只能用一次</text>。</view>
+
+      <!-- 号码：没生成时给按钮，生成后给大字 + 倒计时 -->
+      <block wx:if="{{code}}">
+        <view class="code">{{code}}</view>
+        <view class="meta" wx:if="{{left > 0}}">剩余有效时间 {{clock}}</view>
+        <view class="meta meta--expired" wx:else>这个号码已过期，点「重新生成」再拿一个新的</view>
+        <view class="meta">已加入的家人：{{memberCount}} 位</view>
+      </block>
+      <view class="tip" wx:elif="{{busy}}">正在生成…</view>
+      <view class="tip" wx:else>还没生成号码</view>
+
+      <view class="err" wx:if="{{error}}">{{error}}</view>
+
+      <view class="btns">
+        <view class="btn btn--ghost" bindtap="onBack">返回</view>
+        <view class="btn btn--primary" bindtap="onCreate">{{busy ? '生成中…' : (code ? '重新生成' : '生成邀请码')}}</view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">家人那边怎么操作</view>
+      <view class="step">1. 你把上面的 6 位号码告诉家人（打电话、发消息都行）</view>
+      <view class="step">2. 家人在自己的微信里打开「银龄安伴」小程序</view>
+      <view class="step">3. 进「我的 → 加入家庭」，输入这 6 位号码即可</view>
+      <view class="tip">加入后，他就能看到这位老人的档案与用药提醒；号码过期了重新生成一个就行。</view>
+    </view>
+  </block>
+</view>
